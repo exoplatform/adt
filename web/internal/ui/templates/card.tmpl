@@ -2,7 +2,7 @@
 <div class="instance-card"{{ if .Key }} data-instance-key="{{ esc .Key }}"{{ end }} data-sort-status="{{ .SortStatus }}" data-sort-version="{{ esc .SortVersion }}" data-sort-deployed="{{ esc .SortDeployed }}">
     <div class="instance-card__top">
         <div class="instance-card__status">
-            {{ if .Up }}<span class="pulse-dot on" title="Running" role="img" aria-label="Status: Up"></span>{{ else }}<span class="pulse-dot off" title="Stopped" role="img" aria-label="Status: Down"></span>{{ end }}
+            {{ if .Deploying }}<span class="pulse-dot deploying" title="Deploying" role="img" aria-label="Status: Deploying"></span>{{ else if .Up }}<span class="pulse-dot on" title="Running" role="img" aria-label="Status: Up"></span>{{ else }}<span class="pulse-dot off" title="Stopped" role="img" aria-label="Status: Down"></span>{{ end }}
         </div>
         <div class="instance-card__info">
             <div class="instance-card__name">

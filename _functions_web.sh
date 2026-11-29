@@ -14,7 +14,7 @@ set -u
 #
 # And the "instance deployed" notification of the dashboards. A deployment is "deploy" then "start" (two commands,
 # chained by the Jenkins job), so:
-#   do_mark_deployed      end of "deploy": leave a marker for the instance
+#   do_mark_deployed      end of "deploy": leave a marker for the instance and tell the dashboards it is "Deploying"
 #   do_announce_deployed  end of "start": when the marker is there (a plain restart has none), remove it and tell
 #                         adt-web, which tells the dashboards of every acceptance server
 #   do_forget_deployed    "undeploy": drop the marker
@@ -121,6 +121,12 @@ _FUNCTIONS_WEB_LOADED=true
 # The instance has just been deployed: the next "start" is the end of its deployment, not a restart
 do_mark_deployed() {
   mkdir -p "${DEPLOYED_MARKER_DIR}" && date +%s > "${DEPLOYED_MARKER_DIR}/${INSTANCE_KEY}" || true
+  # The dashboards show the instance as "Deploying" until it is started (the marker is what they look at); tell them now
+  # (the socket, not Apache; development mode has no socket). Never fails.
+  [ -S "${ADT_WEB_SOCKET:-}" ] || return 0
+  curl -fsS --max-time 5 --unix-socket "${ADT_WEB_SOCKET}" -X POST --data-urlencode "key=${INSTANCE_KEY}" \
+    http://localhost/internal/deploying >/dev/null 2>&1 || true
+  return 0
 }
 
 do_forget_deployed() {

@@ -90,7 +90,7 @@ func (a *App) StartEventRelays(ctx context.Context) {
 			case <-ctx.Done():
 				return
 			case e := <-all:
-				if e.Kind == "" { // a deployment: not the refresh of the branches, which has nothing to do with the instances
+				if e.Kind != events.KindBranches { // a deployment or its start: not the refresh of the branches, which has nothing to do with the instances
 					a.Instances.InvalidateInstances()
 				}
 			}

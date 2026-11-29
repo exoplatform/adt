@@ -62,6 +62,10 @@ func eventMessage(e events.Event) []byte {
 		b, _ := json.Marshal(wsBranches{Type: "branches", ID: e.ID, At: e.At, Repos: e.Repos})
 		return b
 	}
+	if e.Kind == events.KindState {
+		b, _ := json.Marshal(wsEvent{Type: "state", ID: e.ID, Key: e.Key, At: e.At})
+		return b
+	}
 	return deployedMessage(e)
 }
 

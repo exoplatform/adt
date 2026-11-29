@@ -16,6 +16,7 @@ import (
 // The deployment notifications (see package events):
 //
 //	POST /internal/deployed   adt.sh, on the local socket only: the instance has been deployed and started
+//	POST /internal/deploying  adt.sh, on the local socket only: the deployment of the instance is over, it is being started
 //	POST /internal/refresh    adt.sh, on the local socket only: the repositories were fetched, the feature branches are refreshed
 //	                          and the pages are told ("branches" on /ws)
 //	GET  /rest/local-events   the deployments of this server, as server-sent events (the other servers relay it)
@@ -23,6 +24,7 @@ import (
 //	GET  /ws                  the same for the pages, over a WebSocket (ws.go), which also tells a session it was evicted
 func init() {
 	app.HandleFunc("POST /internal/deployed", internalDeployed)
+	app.HandleFunc("POST /internal/deploying", internalDeploying)
 	app.HandleFunc("POST /internal/refresh", internalRefresh)
 	app.HandleFunc("GET /rest/local-events", func(a *app.App, w http.ResponseWriter, r *http.Request) {
 		events.Stream(w, r, a.Events.Local)
@@ -86,6 +88,28 @@ func internalDeployed(a *app.App, w http.ResponseWriter, r *http.Request) {
 	a.Instances.InvalidateInstances()
 	e := a.Events.PublishLocal(key, host, alias, date)
 	log.Printf("events: %s deployed (%s)", e.Key, e.ID)
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func internalDeploying(a *app.App, w http.ResponseWriter, r *http.Request) {
+	if !directRequest(r) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 4096)
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	key := r.PostFormValue("key")
+	if !events.ValidKey(key) {
+		http.Error(w, "invalid key", http.StatusBadRequest)
+		return
+	}
+	a.Instances.InvalidateInstances() // before the announcement, as for a deployment
+	e := a.Events.PublishState(key)
+	log.Printf("events: %s deploying (%s)", e.Key, e.ID)
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusNoContent)
 }

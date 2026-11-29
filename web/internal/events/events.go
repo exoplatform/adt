@@ -113,6 +113,9 @@ func (e Event) DisplayName() string {
 // KindBranches is the Kind of the event that says the feature branches were refreshed.
 const KindBranches = "branches"
 
+// KindState is the Kind of the event that says an instance changed state without being deployed yet: its deployment began.
+const KindState = "state"
+
 // Service is the two hubs of a server.
 type Service struct {
 	Local, All *Hub
@@ -124,6 +127,15 @@ func NewService() *Service { return &Service{Local: NewHub(), All: NewHub()} }
 // PublishLocal publishes an event that happened on this server and returns it (with its id and time).
 func (s *Service) PublishLocal(key, host, alias, date string) Event {
 	e := Event{ID: newID(), Key: key, Host: host, Alias: alias, Date: date, At: time.Now().Unix()}
+	s.Local.Publish(e)
+	s.All.Publish(e)
+	return e
+}
+
+// PublishState tells the pages (of this server and of the others, which relay Local) that the instance key began its
+// deployment: its status is now "Deploying".
+func (s *Service) PublishState(key string) Event {
+	e := Event{ID: newID(), Kind: KindState, Key: key, At: time.Now().Unix()}
 	s.Local.Publish(e)
 	s.All.Publish(e)
 	return e

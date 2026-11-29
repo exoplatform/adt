@@ -60,6 +60,7 @@
                 <select id="filterStatus" class="form-select form-select-sm w-auto" aria-label="Filter by status">
                     <option value="">All statuses</option>
                     <option value="up"{{ .SelUp }}>Running</option>
+                    <option value="deploying"{{ .SelDeploying }}>Deploying</option>
                     <option value="down"{{ .SelDown }}>Stopped</option>
                 </select>
                 <select id="filterHost" class="form-select form-select-sm w-auto" aria-label="Filter by server">

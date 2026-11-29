@@ -132,13 +132,16 @@ func (c *Ctx) InstanceCard(inst instances.Instance, o CardOpts) string {
 	}
 	sortStatus := "0"
 	up := inst.Str("DEPLOYMENT_STATUS") == "Up"
+	deploying := inst.Str("DEPLOYMENT_STATUS") == "Deploying"
 	if up {
+		sortStatus = "2"
+	} else if deploying {
 		sortStatus = "1"
 	}
 	card := cardData{
 		Key:        inst.Str("INSTANCE_KEY"),
 		SortStatus: sortStatus, SortVersion: sortVersion, SortDeployed: inst.Str("DEPLOYMENT_DATE"),
-		Up: up, RichName: o.RichName, MetaDownloadFirst: o.MetaDownloadFirst,
+		Up: up, Deploying: deploying, RichName: o.RichName, MetaDownloadFirst: o.MetaDownloadFirst,
 		Download: DownloadIcon(inst), Version: ProductVersion(inst),
 		Tools: tools, Database: DatabaseIcon(inst), ShowBuilt: o.ShowBuiltAge,
 		DeployedAge: inst.Str("DEPLOYMENT_AGE_STRING"), Badges: badgeMarkup,
@@ -191,17 +194,17 @@ func (c *Ctx) InstanceCard(inst instances.Instance, o CardOpts) string {
 
 // cardData is what card.tmpl prints: the pre-rendered parts of an instance card.
 type cardData struct {
-	Key                                   string
-	SortStatus, SortVersion, SortDeployed string
-	Up, RichName, MetaDownloadFirst       bool
-	InfoIcon, Visibility, Link            string
-	Download, Version, Tools, Database    string
-	FeatureLabel                          string
-	ShowBuilt                             bool
-	Built                                 artifactAge
-	DeployedAge                           string
-	FBBadges                              bool
-	FBStatus, FBIssue, Badges             string
-	Actions                               bool
-	ActionsMarkup                         string
+	Key                                        string
+	SortStatus, SortVersion, SortDeployed      string
+	Up, Deploying, RichName, MetaDownloadFirst bool
+	InfoIcon, Visibility, Link                 string
+	Download, Version, Tools, Database         string
+	FeatureLabel                               string
+	ShowBuilt                                  bool
+	Built                                      artifactAge
+	DeployedAge                                string
+	FBBadges                                   bool
+	FBStatus, FBIssue, Badges                  string
+	Actions                                    bool
+	ActionsMarkup                              string
 }

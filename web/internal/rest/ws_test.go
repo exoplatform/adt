@@ -334,3 +334,45 @@ func TestInternalRefreshNamesTheRepositories(t *testing.T) {
 		t.Fatalf("only hostile names, but a list: %v", m["repos"])
 	}
 }
+
+// POST /internal/deploying (adt.sh: the deployment is over, the instance is being started): the pages hear of it as a "state"
+// message that names the instance; a request that came through Apache, or without a valid key, tells nobody.
+func TestInternalDeployingTellsThePages(t *testing.T) {
+	a := app.New(config.Config{DevMode: true})
+	h := a.Handler()
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	status, _, br := wsDial(t, srv, "")
+	if !strings.Contains(status, "101") {
+		t.Fatalf("status %q", status)
+	}
+	skipHandshake(t, br)
+	wsMessage(t, br) // hello
+
+	post := func(key string, proxied bool) int {
+		r := httptest.NewRequest("POST", "/internal/deploying", strings.NewReader("key="+key))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		if proxied {
+			r.Header.Set("X-Forwarded-For", "10.0.0.1")
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code
+	}
+	if c := post("plf-1", true); c != http.StatusForbidden {
+		t.Fatalf("proxied: %d, want 403", c)
+	}
+	if c := post("a%20b", false); c != http.StatusBadRequest {
+		t.Fatalf("invalid key: %d, want 400", c)
+	}
+	if c := post("plf-1", false); c != http.StatusNoContent {
+		t.Fatalf("direct: %d, want 204", c)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(wsMessage(t, br)), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["type"] != "state" || got["key"] != "plf-1" {
+		t.Fatalf("message %v, want a state message for plf-1 (the refused requests must have sent nothing)", got)
+	}
+}

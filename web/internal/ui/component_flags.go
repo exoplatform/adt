@@ -201,7 +201,7 @@ func DebugModeEnabled(c *Ctx, d instances.Instance, isLabelAddon bool) string {
 
 // StatusIcon renders the status icon.
 func StatusIcon(d instances.Instance) string {
-	return tpl.Must("comp_status_icon", d.Str("DEPLOYMENT_STATUS") == "Up")
+	return tpl.Must("comp_status_icon", d.Str("DEPLOYMENT_STATUS"))
 }
 
 // AppServerIcon renders the application server icon.

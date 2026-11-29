@@ -2752,6 +2752,9 @@ a:has(> .ci-dot)::after { content: ""; position: absolute; inset: -8px -9px; }
 }
 .pulse-dot.on { background: var(--success); }
 .pulse-dot.off { background: var(--danger); }
+.pulse-dot.deploying { background: var(--warning); animation: pulse-deploying 1s ease-in-out infinite; }
+@keyframes pulse-deploying { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .pulse-dot.deploying { animation: none; } }
 
 /* Card header titles: keep icon and count badge on the title line on phones
    (the title wraps its own text instead of pushing them onto separate lines) */

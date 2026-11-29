@@ -305,7 +305,7 @@ func serversPage(a *app.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	c.WriteString(tpl.Must("servers.tmpl", map[string]any{
-		"Cards": cards, "SelUp": sel("up"), "SelDown": sel("down"), "Hosts": hosts, "DBs": filterDBs, "Groups": groups,
+		"Cards": cards, "SelUp": sel("up"), "SelDown": sel("down"), "SelDeploying": sel("deploying"), "Hosts": hosts, "DBs": filterDBs, "Groups": groups,
 	}))
 	c.End()
 }
@@ -328,8 +328,11 @@ func srvRow(c *ui.Ctx, d instances.Instance, host string, meta srvHostMeta) srvR
 	}
 	prefix := d.Str("DEPLOYMENT_PORT_PREFIX")
 	status := "down"
-	if d.Str("DEPLOYMENT_STATUS") == "Up" {
+	switch d.Str("DEPLOYMENT_STATUS") {
+	case "Up":
 		status = "up"
+	case "Deploying":
+		status = "deploying"
 	}
 	version := ui.ProductVersion(d)
 	row := srvRowData{

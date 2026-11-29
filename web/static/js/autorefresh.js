@@ -221,6 +221,7 @@
     if (live) {
       // A short wait: the server has dropped its cached lists when it announced the deployment
       live.on('deployed', function() { soon(AFTER_DEPLOY); });
+      live.on('state', function() { soon(AFTER_DEPLOY); }); // a deployment began: the instance shows as Deploying
       // adt.sh fetched the repositories and says which ones moved: the feature branches changed. Only the page that lists them cares
       // (the cards of the instances do not show them): asking the server for a page that cannot have changed would be load for nothing
       if (featuresPage() || main().querySelector('.features-section, #featureFilters')) live.on('branches', function() { soon(AFTER_DEPLOY); });

@@ -202,6 +202,10 @@ func (s *Store) enrich(d Instance, o Origin, now time.Time) Instance {
 			d["DEPLOYMENT_STATUS"] = "Up"
 		}
 	}
+	// adt.sh leaves a marker from the end of "deploy" to the end of "start": the instance is being deployed, whatever its process does
+	if deploying(filepath.Join(s.cfg.DataDir, "var", "deployed", key), now) {
+		d["DEPLOYMENT_STATUS"] = "Deploying"
+	}
 
 	// Deployment Labels / Addons
 	d["DEPLOYMENT_LABELS"] = splitList(str("DEPLOYMENT_LABELS"))
@@ -247,6 +251,15 @@ func (s *Store) enrich(d Instance, o Origin, now time.Time) Instance {
 	d["ACCEPTANCE_APACHE_VERSION"] = envOrFalse(s.cfg.ApacheVersion)
 	d["ACCEPTANCE_APACHE_VERSION_MINOR"] = envOrFalse(s.cfg.ApacheVersionMinor)
 	return d
+}
+
+// deployingMax is how long a marker counts: an older one belongs to a deployment that was never started (adt.sh ignores it too).
+const deployingMax = time.Hour
+
+// deploying reports whether the marker of the instance exists and is recent.
+func deploying(marker string, now time.Time) bool {
+	fi, err := os.Stat(marker)
+	return err == nil && now.Sub(fi.ModTime()) < deployingMax
 }
 
 func envOrFalse(v string) any {
