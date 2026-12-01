@@ -475,6 +475,14 @@ function refreshFavorites() {
     section.classList.toggle('no-fav', !section.querySelector('.instance-card.is-favorite'));
   });
   var filter = document.querySelector('.instances-fav-filter');
+  // No favorite left: nothing to filter on, so hide the button and drop the filter (it would hide every card)
+  if (filter && !favs.length && document.documentElement.classList.contains('fav-only')) {
+    document.documentElement.classList.remove('fav-only');
+    filter.classList.remove('active');
+    filter.setAttribute('aria-pressed', 'false');
+    setPref('instances-fav-only', '0');
+  }
+  if (filter && filter.parentNode) filter.parentNode.style.display = favs.length ? '' : 'none';
   if (filter) filter.innerHTML = '<i class="' + (document.documentElement.classList.contains('fav-only') ? 'fas' : 'far') + ' fa-star me-1"></i>Favorites' + (favs.length ? ' (' + favs.length + ')' : '');
 }
 function toggleFavorite(el) {
