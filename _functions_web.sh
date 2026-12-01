@@ -33,8 +33,8 @@ web_sources_hash() {
   (cd "${SCRIPT_DIR}/web" && find . -type f -print0 | sort -z | xargs -0 sha256sum) | sha256sum | cut -d' ' -f1
 }
 
-# The golang image web/ is built with when no suitable Go is installed (go 1.26 in web/go.mod)
-ADT_WEB_GO_IMAGE_DEFAULT="golang:1.26.10-alpine@sha256:27f2d3b83cfc5803c8078f8e730af0f7c431bf067afaec8f60a36fb763187cba"
+# The golang image web/ is built with when no suitable Go is installed (go 1.27 in web/go.mod)
+ADT_WEB_GO_IMAGE_DEFAULT="golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280"
 
 # Build ${ADT_WEB_BIN}. A local Go (>= the version of go.mod) is used when there is one, otherwise the build runs in a
 # golang container, so the hosts need no Go toolchain. The binary is replaced atomically: a running service keeps the

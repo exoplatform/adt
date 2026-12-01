@@ -36,7 +36,7 @@ Optional:
 
 - Apache 2.4 to authenticate and proxy the front-end and to reverse-proxy the instances
   (not needed with `ADT_DEV_MODE=true`)
-- Go 1.26 **or** Docker, to build the front-end (`./adt.sh build-web`); the hosts need no Go toolchain
+- Go 1.27 **or** Docker, to build the front-end (`./adt.sh build-web`); the hosts need no Go toolchain
   because the build falls back to a `golang` container
 - A local MySQL (`~/.my.cnf`) to use `DEPLOYMENT_DB_TYPE=MYSQL`
 - UFW, which opens and closes the ports an instance needs
