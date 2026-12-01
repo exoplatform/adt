@@ -475,7 +475,7 @@ function refreshFavorites() {
     section.classList.toggle('no-fav', !section.querySelector('.instance-card.is-favorite'));
   });
   var filter = document.querySelector('.instances-fav-filter');
-  if (filter) filter.innerHTML = '<i class="' + (favs.length ? 'fas' : 'far') + ' fa-star me-1"></i>Favorites' + (favs.length ? ' (' + favs.length + ')' : '');
+  if (filter) filter.innerHTML = '<i class="' + (document.documentElement.classList.contains('fav-only') ? 'fas' : 'far') + ' fa-star me-1"></i>Favorites' + (favs.length ? ' (' + favs.length + ')' : '');
 }
 function toggleFavorite(el) {
   var card = el.closest('.instance-card'), key = card && card.getAttribute('data-instance-key');
@@ -498,6 +498,7 @@ function initFavorites() {
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       setPref('instances-fav-only', on ? '1' : '0');
+      refreshFavorites();
     });
     // Same wrapper as the Cards/Table switch, so both pills get the same height and font
     var group = document.createElement('div');
