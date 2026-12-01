@@ -9,7 +9,7 @@
 # it. Attach your IDE remote debugger to localhost:5005.
 # #############################################################################
 SCRIPT_NAME="${0##*/}"
-WEBSOCAT_VERSION="v1.14.1"
+WEBSOCAT_VERSION="v1.14.2"
 
 usage() {
   cat <<EOF

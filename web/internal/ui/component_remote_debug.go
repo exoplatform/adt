@@ -1,7 +1,7 @@
 package ui
 
 // Remote debug modal.
-const rdWebsocatVersion = "v1.14.1"
+const rdWebsocatVersion = "v1.14.2"
 
 const rdInstallCommand = "mkdir -p ~/.local/bin\n" +
 	"curl -sSL -o ~/.local/bin/websocat https://github.com/vi/websocat/releases/download/" + rdWebsocatVersion + "/websocat.x86_64-unknown-linux-musl\n" +

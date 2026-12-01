@@ -457,7 +457,7 @@ initialize_product_settings() {
       # By default the JDWP port is not exposed : it is reachable through the (authenticated) instance vhost at /debug-ws
       configurable_env_var "DEPLOYMENT_DEBUG_EXPOSE_PORT" false
       configurable_env_var "DEPLOYMENT_DEBUGPROXY_IMAGE" "ghcr.io/vi/websocat"
-      configurable_env_var "DEPLOYMENT_DEBUGPROXY_IMAGE_VERSION" "v1.14.1"
+      configurable_env_var "DEPLOYMENT_DEBUGPROXY_IMAGE_VERSION" "v1.14.2"
       configurable_env_var "DEPLOYMENT_DEV_ENABLED" false
       configurable_env_var "DEPLOYMENT_CONTINUOUS_ENABLED" false
 
