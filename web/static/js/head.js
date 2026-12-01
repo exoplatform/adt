@@ -203,6 +203,36 @@ function toggleScheme() {
   applyTheme(curAccent, curScheme === 'dark' ? 'light' : 'dark', true);
 }
 
+// State of a switch row of the theme menu (role="switch", styled in style.css)
+function setSwitch(id, on) {
+  var item = document.getElementById(id);
+  if (item) item.setAttribute('aria-checked', on ? 'true' : 'false');
+}
+
+// ── Pure black: OLED-friendly surfaces for the dark scheme, kept in its own preference (CSS applies it to dark only) ──
+function applyBlack(on) {
+  document.documentElement.toggleAttribute('data-black', on);
+  setSwitch('pureBlackToggle', on);
+}
+function toggleBlack() {
+  var on = !document.documentElement.hasAttribute('data-black');
+  setPref('pureBlack', on ? '1' : '0');
+  // Only visible in the dark scheme: switch to it so the click has an effect
+  if (on && document.documentElement.getAttribute('data-bs-theme') !== 'dark') applyTheme(resolveAccent(), 'dark', true);
+  applyBlack(on);
+}
+
+// ── Eye comfort: warm, low-blue-light tint over the page (any scheme), kept in its own preference ──
+function applyComfort(on) {
+  document.documentElement.toggleAttribute('data-comfort', on);
+  setSwitch('eyeComfortToggle', on);
+}
+function toggleComfort() {
+  var on = !document.documentElement.hasAttribute('data-comfort');
+  setPref('eyeComfort', on ? '1' : '0');
+  applyComfort(on);
+}
+
 // ── Pick a new accent theme ──────────────────────────
 function pickTheme(accent) {
   var scheme = document.documentElement.getAttribute('data-bs-theme') || resolveScheme();
@@ -222,6 +252,8 @@ function pickTheme(accent) {
     applyCustomColor(getPref('customColor', CUSTOM_ACCENT_DEFAULT));
   }
   document.documentElement.setAttribute('data-bs-theme', resolveScheme());
+  if (getPref('pureBlack', '0') === '1') document.documentElement.setAttribute('data-black', '');
+  if (getPref('eyeComfort', '0') === '1') document.documentElement.setAttribute('data-comfort', '');
   // Init mobile theme icon
   var mIcon = document.getElementById('mobileThemeIcon');
   if (mIcon) {
@@ -748,6 +780,8 @@ function initInstances() {
   syncPush();
   initViewSwitch();
   initFavorites();
+  applyBlack(document.documentElement.hasAttribute('data-black'));
+  applyComfort(document.documentElement.hasAttribute('data-comfort'));
   initDeploySubscriptions();
   initSearch();
 }
@@ -769,6 +803,8 @@ window.ADT_ACTIONS = {
   toggleSidebarPin: function() { toggleSidebarPin(); },
   toggleScheme: function() { toggleScheme(); },
   pickTheme: function(arg) { pickTheme(arg); },
+  toggleBlack: function() { toggleBlack(); },
+  toggleComfort: function() { toggleComfort(); },
   shareTheme: function(arg, e) { shareTheme(e); },
   previewCustomColor: function(arg, e, el) { previewCustomColor(el.value); },
   pickCustomColor: function(arg, e, el) { pickCustomColor(el.value); }

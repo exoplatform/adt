@@ -21,4 +21,5 @@
         scheme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }
     root.setAttribute('data-bs-theme', scheme);
+    try { if (localStorage.getItem('pureBlack') === '1') root.setAttribute('data-black', ''); if (localStorage.getItem('eyeComfort') === '1') root.setAttribute('data-comfort', ''); } catch (e) {}
 })();
