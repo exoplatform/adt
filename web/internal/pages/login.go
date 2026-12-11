@@ -90,7 +90,12 @@ func login(a *app.App, w http.ResponseWriter, r *http.Request) {
 
 	// Already signed in: no need to show the form. Apache hands over the session user (auth.HeaderSessionUser)
 	// and not the decrypted session. An evicted session is not signed in: show the form instead of looping back.
-	if auth.SessionUser(r) != "" && !sessions.For(a.Cfg.DataDir).IsRevoked(r) {
+	// Apache only adds ?next= when it has just refused the request, so a session cookie that comes with it is one
+	// Apache no longer accepts (the LDAP password changed, the group was lost): /login cannot tell, as it does not
+	// authenticate. Sending the visitor back would loop (ERR_TOO_MANY_REDIRECTS), so show the form; signing in
+	// replaces the cookie.
+	if auth.SessionUser(r) != "" && !sessions.For(a.Cfg.DataDir).IsRevoked(r) &&
+		!strings.HasPrefix(r.URL.RawQuery, "next=") && !failed {
 		to := next
 		if to == "" {
 			to = "/"
