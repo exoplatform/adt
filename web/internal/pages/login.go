@@ -104,6 +104,15 @@ func login(a *app.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// A session cookie with no session user behind it is one Apache could not decrypt (the passphrase changed) or
+	// that expired: it can never work again, so expire it rather than have it rejected and logged on every request.
+	// Only when Apache saw no session at all: a valid session is never ended from here (no cross-site sign-out), and
+	// the cookie that comes with ?next= for a still-readable session is left for the sign-in to replace.
+	// Fixed string, same attributes as SessionCookieName in the Apache config, nothing taken from the request.
+	if sessions.CookieValue(r) != "" && auth.SessionUser(r) == "" {
+		w.Header().Add("Set-Cookie", "adt_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax")
+	}
+
 	w.Header().Set("Content-Type", "text/html; charset=UTF-8")
 	_, _ = w.Write([]byte(tpl.Must("login.tmpl", struct {
 		Failed bool
