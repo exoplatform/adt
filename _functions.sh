@@ -346,8 +346,8 @@ initialize_product_settings() {
       configurable_env_var "DEPLOYMENT_JMX_READWRITE_PASSWORD" "$(getrandomstring)"
 
       configurable_env_var "DEPLOYMENT_LDAP_ENABLED" false
-      configurable_env_var "DEPLOYMENT_LDAP_IMAGE" "dinkel/openldap"
-      configurable_env_var "DEPLOYMENT_LDAP_IMAGE_VERSION" "2.4.44"
+      configurable_env_var "DEPLOYMENT_LDAP_IMAGE" "osixia/openldap"
+      configurable_env_var "DEPLOYMENT_LDAP_IMAGE_VERSION" "2.6.15"
       # USER_DIRECTORY should have LDAP/MSAD as values
       configurable_env_var "USER_DIRECTORY" "LDAP"
       configurable_env_var "DEPLOYMENT_AD_HOST" "localhost"
