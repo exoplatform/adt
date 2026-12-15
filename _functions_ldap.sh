@@ -32,9 +32,6 @@ do_drop_ldap_data() {
     delete_docker_container ${DEPLOYMENT_LDAP_CONTAINER_NAME}
     delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_slapd_data
     delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_slapd_conf
-    # volumes of the former dinkel/openldap image
-    delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_data
-    delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_conf
     echo_info "Done."
     echo_info "Ldap data dropped"
   else
@@ -68,11 +65,6 @@ do_start_ldap() {
 
   # Ensure there is no container with the same name
   delete_docker_container ${DEPLOYMENT_LDAP_CONTAINER_NAME}
-
-  # The volumes of the former dinkel/openldap image (_conf and _data) cannot be read by osixia/openldap: it would skip
-  # its bootstrap, fail on the old config and exit. The new image has its own volume names, the old ones are dropped.
-  delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_conf
-  delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_data
 
   # osixia/openldap v2 only takes a hashed root password (the clear one goes through stdin, not argv)
   local ldap_root_password_hash
