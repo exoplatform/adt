@@ -39,7 +39,6 @@ source "${SCRIPT_DIR}/_functions_clamav.sh"
 source "${SCRIPT_DIR}/_functions_ai.sh"
 source "${SCRIPT_DIR}/_functions_frontail.sh"
 source "${SCRIPT_DIR}/_functions_debugproxy.sh"
-source "${SCRIPT_DIR}/_functions_mongoexpress.sh"
 source "${SCRIPT_DIR}/_functions_keycloak.sh"
 source "${SCRIPT_DIR}/_functions_cloudbeaver.sh"
 source "${SCRIPT_DIR}/_functions_lam.sh"
@@ -393,12 +392,6 @@ initialize_product_settings() {
       configurable_env_var "DEPLOYMENT_FRONTAIL_ENABLED" false
       configurable_env_var "DEPLOYMENT_FRONTAIL_IMAGE" "hbenali/frontail"
       configurable_env_var "DEPLOYMENT_FRONTAIL_IMAGE_VERSION" "2.39"
-
-      configurable_env_var "DEPLOYMENT_MONGO_EXPRESS_ENABLED" false
-      configurable_env_var "DEPLOYMENT_MONGO_EXPRESS_IMAGE" "mongo-express"
-      configurable_env_var "DEPLOYMENT_MONGO_EXPRESS_IMAGE_VERSION" "1-20-alpine3.19"
-      configurable_env_var "DEPLOYMENT_MONGO_EXPRESS_READONLY" true
-      configurable_env_var "DEPLOYMENT_MONGO_EXPRESS_ADMIN" true
 
       configurable_env_var "DEPLOYMENT_KEYCLOAK_ENABLED" false
       configurable_env_var "DEPLOYMENT_KEYCLOAK_IMAGE" "quay.io/keycloak/keycloak"
@@ -1417,7 +1410,6 @@ initialize_product_settings() {
    do_get_ai_settings
    do_get_frontail_settings
    do_get_debugproxy_settings
-   do_get_mongo_express_settings
    do_get_keycloak_settings
    do_get_cloudbeaver_settings
    do_get_lam_settings
@@ -2067,9 +2059,6 @@ do_deploy() {
   # Frontail port
   env_var "DEPLOYMENT_FRONTAIL_HTTP_PORT" "${DEPLOYMENT_PORT_PREFIX}36"
 
-  # Mongo Express port
-  env_var "DEPLOYMENT_MONGO_EXPRESS_HTTP_PORT" "${DEPLOYMENT_PORT_PREFIX}94"
-
   # Keycloak  port
   env_var "DEPLOYMENT_KEYCLOAK_HTTP_PORT" "${DEPLOYMENT_PORT_PREFIX}98"
 
@@ -2377,7 +2366,6 @@ do_start() {
   do_start_lam
   do_start_es
   do_start_chat_server
-  do_start_mongo_express
 
   if ${DEPLOYMENT_DEBUG_ENABLED:-false} && ${DEPLOYMENT_DEBUG_EXPOSE_PORT}; then
     echo_warn "Debug port ${DEPLOYMENT_DEBUG_PORT} is exposed WITHOUT authentication (DEPLOYMENT_DEBUG_EXPOSE_PORT=true)"
@@ -2644,7 +2632,6 @@ do_stop() {
       do_stop_frontail
       do_stop_debugproxy
       do_stop_lam
-      do_stop_mongo_express
       do_stop_keycloak
       do_stop_cloudbeaver
       do_stop_jitsi

@@ -197,9 +197,6 @@ func DeploymentActions(d instances.Instance) string {
 	if flag("DEPLOYMENT_MAILPIT_ENABLED") {
 		btn("http://"+deploymentURL+"/mailpit/", "Mailpit", false, "fa-envelope")
 	}
-	if flag("DEPLOYMENT_MONGO_EXPRESS_ENABLED") {
-		btn("http://"+deploymentURL+"/mongoexpress/", "Mongo Express", false, "fa-database")
-	}
 	if flag("DEPLOYMENT_KEYCLOAK_ENABLED") {
 		btn("http://"+deploymentURL+"/auth/admin/", "Keycloak", false, "fa-key")
 	}

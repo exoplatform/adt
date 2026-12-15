@@ -77,9 +77,6 @@
 {%- if DEPLOYMENT_LAM_ENABLED == "true" %}
 {{ protected("^/lam.*") }}
 {%- endif %}
-{%- if DEPLOYMENT_MONGO_EXPRESS_ENABLED == "true" %}
-{{ protected("^/mongoexpress.*") }}
-{%- endif %}
 {%- if DEPLOYMENT_CMISSERVER_ENABLED == "true" %}
 {{ protected("^/cmis.*") }}
 {%- endif %}

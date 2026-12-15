@@ -244,11 +244,6 @@
     ProxyPassReverse        /livelogs            http://localhost:{{ DEPLOYMENT_FRONTAIL_HTTP_PORT }}/livelogs
 {% endif %}
 
-{% if DEPLOYMENT_MONGO_EXPRESS_ENABLED == "true" %}
-    ProxyPass               /mongoexpress            http://localhost:{{ DEPLOYMENT_MONGO_EXPRESS_HTTP_PORT }}/mongoexpress
-    ProxyPassReverse        /mongoexpress            http://localhost:{{ DEPLOYMENT_MONGO_EXPRESS_HTTP_PORT }}/mongoexpress
-{% endif %}
-
 {% if DEPLOYMENT_KEYCLOAK_ENABLED == "true" %}
     ProxyPass               /auth            http://localhost:{{ DEPLOYMENT_KEYCLOAK_HTTP_PORT }}/auth
     ProxyPassReverse        /auth            http://localhost:{{ DEPLOYMENT_KEYCLOAK_HTTP_PORT }}/auth

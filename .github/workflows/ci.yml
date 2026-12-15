@@ -187,7 +187,7 @@ jobs:
           echo "== front-end (https): ok"
 
           # instance vhosts: every optional feature on, every feature off, and HTTPS only
-          FEATURES=(MATRIX CALDAV MAILPIT FRONTAIL CLOUDBEAVER ONLYOFFICE_DOCUMENTSERVER LAM JITSI MONGO_EXPRESS KEYCLOAK ES CMISSERVER IFRAMELY DEBUG)
+          FEATURES=(MATRIX CALDAV MAILPIT FRONTAIL CLOUDBEAVER ONLYOFFICE_DOCUMENTSERVER LAM JITSI KEYCLOAK ES CMISSERVER IFRAMELY DEBUG)
           instance() { # name security https httpsonly on|off product
             local n=$1 host=$1.ci.test v=() f
             for f in "${FEATURES[@]}"; do v+=("DEPLOYMENT_${f}_ENABLED=$([ "$5" = on ] && echo true || echo false)"); done
