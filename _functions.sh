@@ -379,7 +379,7 @@ initialize_product_settings() {
       # Clamav
       configurable_env_var "DEPLOYMENT_CLAMAV_ENABLED" false
       configurable_env_var "DEPLOYMENT_CLAMAV_IMAGE" "clamav/clamav"
-      configurable_env_var "DEPLOYMENT_CLAMAV_IMAGE_VERSION" "1.5.1"
+      configurable_env_var "DEPLOYMENT_CLAMAV_IMAGE_VERSION" "1.5.5"
       
       # AI-Ollama
       configurable_env_var "DEPLOYMENT_AI_ENABLED" false
