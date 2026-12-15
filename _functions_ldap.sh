@@ -30,6 +30,9 @@ do_drop_ldap_data() {
   if [ "${DEPLOYMENT_LDAP_ENABLED}" == "true" ] && [ "${USER_DIRECTORY}" == "LDAP" ]; then
     echo_info "Drops Ldap container ${DEPLOYMENT_LDAP_CONTAINER_NAME} ..."
     delete_docker_container ${DEPLOYMENT_LDAP_CONTAINER_NAME}
+    delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_slapd_data
+    delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_slapd_conf
+    # volumes of the former dinkel/openldap image
     delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_data
     delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_conf
     echo_info "Done."
@@ -50,8 +53,8 @@ do_stop_ldap() {
 }
 
 do_create_ldap() {
-    ${DOCKER_CMD} volume create --name ${DEPLOYMENT_LDAP_CONTAINER_NAME}_data
-    ${DOCKER_CMD} volume create --name ${DEPLOYMENT_LDAP_CONTAINER_NAME}_conf
+    ${DOCKER_CMD} volume create --name ${DEPLOYMENT_LDAP_CONTAINER_NAME}_slapd_data
+    ${DOCKER_CMD} volume create --name ${DEPLOYMENT_LDAP_CONTAINER_NAME}_slapd_conf
 }
 
 do_start_ldap() {
@@ -65,6 +68,11 @@ do_start_ldap() {
 
   # Ensure there is no container with the same name
   delete_docker_container ${DEPLOYMENT_LDAP_CONTAINER_NAME}
+
+  # The volumes of the former dinkel/openldap image (_conf and _data) cannot be read by osixia/openldap: it would skip
+  # its bootstrap, fail on the old config and exit. The new image has its own volume names, the old ones are dropped.
+  delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_conf
+  delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_data
 
   # osixia/openldap v2 only takes a hashed root password (the clear one goes through stdin, not argv)
   local ldap_root_password_hash
@@ -82,8 +90,8 @@ do_start_ldap() {
     -e OPENLDAP_BOOTSTRAP_SUFFIX="${USER_DIRECTORY_BASE_DN}" \
     -e OPENLDAP_BOOTSTRAP_DATA_ROOT_PASSWORD_HASHED="${ldap_root_password_hash}" \
     -v ${HOME}/.eXo/Platform/LDAP/:/container/services/openldap-bootstrap/assets/ldif/data/custom:ro \
-    -v ${DEPLOYMENT_LDAP_CONTAINER_NAME}_conf:/etc/openldap/slapd.d \
-    -v ${DEPLOYMENT_LDAP_CONTAINER_NAME}_data:/var/lib/openldap/openldap-data \
+    -v ${DEPLOYMENT_LDAP_CONTAINER_NAME}_slapd_conf:/etc/openldap/slapd.d \
+    -v ${DEPLOYMENT_LDAP_CONTAINER_NAME}_slapd_data:/var/lib/openldap/openldap-data \
     --name ${DEPLOYMENT_LDAP_CONTAINER_NAME} ${DEPLOYMENT_LDAP_IMAGE}:${DEPLOYMENT_LDAP_IMAGE_VERSION}
   echo_info "${DEPLOYMENT_LDAP_CONTAINER_NAME} container started"  
 
@@ -100,6 +108,13 @@ check_ldap_availability() {
   while [ $count -lt $try -a $RET -ne 0 ]; do
     count=$(( $count + 1 ))
     set +e
+
+    # No point to wait if the container exited (bad config, unreadable LDIF ...): show why
+    if [ "$(${DOCKER_CMD} inspect -f '{{.State.Running}}' ${DEPLOYMENT_LDAP_CONTAINER_NAME} 2>/dev/null)" == "false" ]; then
+      echo_error "Ldap container ${DEPLOYMENT_LDAP_CONTAINER_NAME} exited, last log lines:"
+      ${DOCKER_CMD} logs --tail 20 ${DEPLOYMENT_LDAP_CONTAINER_NAME} 2>&1
+      exit 1
+    fi
 
     curl -s -q --max-time ${wait_time} ldap://localhost:${DEPLOYMENT_LDAP_PORT}  > /dev/null
     RET=$?
