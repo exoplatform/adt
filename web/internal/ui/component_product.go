@@ -206,9 +206,6 @@ func DeploymentActions(d instances.Instance) string {
 	if flag("DEPLOYMENT_LAM_ENABLED") {
 		btn("http://"+deploymentURL+"/lam/", "LDAP Account Manager", false, "fa-users-gear")
 	}
-	if flag("DEPLOYMENT_SFTP_ENABLED") {
-		btn(safe(d.Str("DEPLOYMENT_SFTP_LINK")), "SFTP", false, "fa-file-export")
-	}
 	if flag("DEPLOYMENT_CMISSERVER_ENABLED") {
 		btn("http://"+safe(d.Str("DEPLOYMENT_EXT_HOST"))+"/cmis", "CMIS Server", false, "fa-share-alt")
 	}
