@@ -14,7 +14,7 @@ optionally, a set of companion services running in Docker.
 - **Companion services**, enabled per instance with `DEPLOYMENT_*_ENABLED`:
   Elasticsearch, Chat (with MongoDB), CMIS, Jitsi, Keycloak, OnlyOffice, CalDAV
   (Baïkal), Matrix, Mailpit, ClamAV, CloudBeaver, LDAP Account Manager (LAM),
-  Frontail (live logs), Iframely, AI, SFTP and Certbot (automatic TLS).
+  Frontail (live logs), Iframely, AI and Certbot (automatic TLS).
 - **Reverse proxy**: one Apache vhost per instance, with LDAP authentication,
   optional HTTPS, per-instance Awstats and logrotate.
 - **Remote debug** (JDWP) behind the authenticated vhost, with no exposed port.

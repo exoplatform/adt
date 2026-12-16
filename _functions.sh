@@ -39,12 +39,10 @@ source "${SCRIPT_DIR}/_functions_clamav.sh"
 source "${SCRIPT_DIR}/_functions_ai.sh"
 source "${SCRIPT_DIR}/_functions_frontail.sh"
 source "${SCRIPT_DIR}/_functions_debugproxy.sh"
-source "${SCRIPT_DIR}/_functions_mongoexpress.sh"
 source "${SCRIPT_DIR}/_functions_keycloak.sh"
 source "${SCRIPT_DIR}/_functions_cloudbeaver.sh"
 source "${SCRIPT_DIR}/_functions_lam.sh"
 source "${SCRIPT_DIR}/_functions_jitsi.sh"
-source "${SCRIPT_DIR}/_functions_sftp.sh"
 source "${SCRIPT_DIR}/_functions_cmis.sh"
 source "${SCRIPT_DIR}/_functions_certbot.sh"
 source "${SCRIPT_DIR}/_functions_caldav.sh"
@@ -204,7 +202,6 @@ Environment Variables
   DEPLOYMENT_CMIS_IMAGE_VERSION     : Which version of the cmis server image to use (default: 1.0)
   DEPLOYMENT_CMIS_USERS_PASSWORD    : Which password to use for the cmis users (by default, use the cmis image default)
 
-  DEPLOYMENT_SFTP_ENABLED           : Do you need to configure exo-lecko addon
   DEPLOYMENT_ES_EMBEDDED_MIGRATION_ENABLED  : Enable elastic serach migration from embedded to standalone
   DEPLOYMENT_ES_MIGRATION_ENABLED  : Enable elasticserach migration
   DEPLOYMENT_ES_INTERMEDIATE_UPGRADE_VERSIONS  : elasticseach intermediate versions used in migration
@@ -346,8 +343,8 @@ initialize_product_settings() {
       configurable_env_var "DEPLOYMENT_JMX_READWRITE_PASSWORD" "$(getrandomstring)"
 
       configurable_env_var "DEPLOYMENT_LDAP_ENABLED" false
-      configurable_env_var "DEPLOYMENT_LDAP_IMAGE" "dinkel/openldap"
-      configurable_env_var "DEPLOYMENT_LDAP_IMAGE_VERSION" "2.4.44"
+      configurable_env_var "DEPLOYMENT_LDAP_IMAGE" "osixia/openldap"
+      configurable_env_var "DEPLOYMENT_LDAP_IMAGE_VERSION" "2.6.15"
       # USER_DIRECTORY should have LDAP/MSAD as values
       configurable_env_var "USER_DIRECTORY" "LDAP"
       configurable_env_var "DEPLOYMENT_AD_HOST" "localhost"
@@ -379,7 +376,7 @@ initialize_product_settings() {
       # Clamav
       configurable_env_var "DEPLOYMENT_CLAMAV_ENABLED" false
       configurable_env_var "DEPLOYMENT_CLAMAV_IMAGE" "clamav/clamav"
-      configurable_env_var "DEPLOYMENT_CLAMAV_IMAGE_VERSION" "1.5.1"
+      configurable_env_var "DEPLOYMENT_CLAMAV_IMAGE_VERSION" "1.5.5"
       
       # AI-Ollama
       configurable_env_var "DEPLOYMENT_AI_ENABLED" false
@@ -393,12 +390,6 @@ initialize_product_settings() {
       configurable_env_var "DEPLOYMENT_FRONTAIL_ENABLED" false
       configurable_env_var "DEPLOYMENT_FRONTAIL_IMAGE" "hbenali/frontail"
       configurable_env_var "DEPLOYMENT_FRONTAIL_IMAGE_VERSION" "2.39"
-
-      configurable_env_var "DEPLOYMENT_MONGO_EXPRESS_ENABLED" false
-      configurable_env_var "DEPLOYMENT_MONGO_EXPRESS_IMAGE" "mongo-express"
-      configurable_env_var "DEPLOYMENT_MONGO_EXPRESS_IMAGE_VERSION" "1-20-alpine3.19"
-      configurable_env_var "DEPLOYMENT_MONGO_EXPRESS_READONLY" true
-      configurable_env_var "DEPLOYMENT_MONGO_EXPRESS_ADMIN" true
 
       configurable_env_var "DEPLOYMENT_KEYCLOAK_ENABLED" false
       configurable_env_var "DEPLOYMENT_KEYCLOAK_IMAGE" "quay.io/keycloak/keycloak"
@@ -439,10 +430,6 @@ initialize_product_settings() {
       configurable_env_var "DEPLOYMENT_JITSI_JWT_APP_SECRET" "$(fqdn_rand_string 32 'jwt-app' ${INSTANCE_KEY})"
 
       configurable_env_var "DEPLOYMENT_PG_UPGRADE_IMAGE" "tianon/postgres-upgrade"
-
-      configurable_env_var "DEPLOYMENT_SFTP_ENABLED" false
-      configurable_env_var "DEPLOYMENT_SFTP_IMAGE" "atmoz/sftp"
-      configurable_env_var "DEPLOYMENT_SFTP_IMAGE_VERSION" "latest"
 
       configurable_env_var "DEPLOYMENT_CALDAV_ENABLED" false
       configurable_env_var "DEPLOYMENT_CALDAV_IMAGE" "ckulka/baikal"
@@ -572,7 +559,6 @@ initialize_product_settings() {
       env_var "DEPLOYMENT_PID_FILE" ""
       env_var "DEPLOYMENT_LDAP_LINK" ""
       env_var "DEPLOYMENT_IFRAMELY_LINK" ""
-      env_var "DEPLOYMENT_SFTP_LINK" ""
 
 
       # Classifier to group together projects in the UI
@@ -1417,12 +1403,10 @@ initialize_product_settings() {
    do_get_ai_settings
    do_get_frontail_settings
    do_get_debugproxy_settings
-   do_get_mongo_express_settings
    do_get_keycloak_settings
    do_get_cloudbeaver_settings
    do_get_lam_settings
    do_get_jitsi_settings
-   do_get_sftp_settings
    do_get_caldav_settings
    do_get_database_settings
    do_get_es_settings
@@ -2067,9 +2051,6 @@ do_deploy() {
   # Frontail port
   env_var "DEPLOYMENT_FRONTAIL_HTTP_PORT" "${DEPLOYMENT_PORT_PREFIX}36"
 
-  # Mongo Express port
-  env_var "DEPLOYMENT_MONGO_EXPRESS_HTTP_PORT" "${DEPLOYMENT_PORT_PREFIX}94"
-
   # Keycloak  port
   env_var "DEPLOYMENT_KEYCLOAK_HTTP_PORT" "${DEPLOYMENT_PORT_PREFIX}98"
 
@@ -2096,9 +2077,6 @@ do_deploy() {
   # AI port
   env_var "DEPLOYMENT_AI_PORT" "${DEPLOYMENT_PORT_PREFIX}34"
 
-  # SFTP port
-  env_var "DEPLOYMENT_SFTP_PORT" "${DEPLOYMENT_PORT_PREFIX}99"
-  
   # Remote debug port (JDWP)
   env_var "DEPLOYMENT_DEBUG_PORT" "${DEPLOYMENT_PORT_PREFIX}26"
   # Remote debug WebSocket adapter port (loopback only, reached through Apache)
@@ -2160,14 +2138,6 @@ do_deploy() {
 
   if [ "${DEPLOYMENT_IFRAMELY_ENABLED}" == "true" ]; then
     DEPLOYMENT_IFRAMELY_LINK="${DEPLOYMENT_URL}/oembed"
-  fi
-
-  if ${DEPLOYMENT_SFTP_ENABLED}; then
-    if [[ ! "${DEPLOYMENT_ADDONS}" =~ .*exo-lecko.* ]]; then
-      echo_error "SFTP deployment is enabled, the exo-lecko addon must be specified on the addon list."
-      exit 1
-    fi
-    DEPLOYMENT_SFTP_LINK="sftp://root:password@${DEPLOYMENT_EXT_HOST}:${DEPLOYMENT_SFTP_PORT}//upload"   
   fi
 
   if ${DEPLOYMENT_CALDAV_ENABLED}; then
@@ -2369,7 +2339,6 @@ do_start() {
   do_start_debugproxy
   do_start_keycloak
   do_start_jitsi
-  do_start_sftp
   do_start_cmis
   do_start_caldav
   do_start_database
@@ -2377,7 +2346,6 @@ do_start() {
   do_start_lam
   do_start_es
   do_start_chat_server
-  do_start_mongo_express
 
   if ${DEPLOYMENT_DEBUG_ENABLED:-false} && ${DEPLOYMENT_DEBUG_EXPOSE_PORT}; then
     echo_warn "Debug port ${DEPLOYMENT_DEBUG_PORT} is exposed WITHOUT authentication (DEPLOYMENT_DEBUG_EXPOSE_PORT=true)"
@@ -2644,11 +2612,9 @@ do_stop() {
       do_stop_frontail
       do_stop_debugproxy
       do_stop_lam
-      do_stop_mongo_express
       do_stop_keycloak
       do_stop_cloudbeaver
       do_stop_jitsi
-      do_stop_sftp
       do_stop_onlyoffice
       do_stop_cmis
       do_stop_caldav
@@ -2699,7 +2665,6 @@ do_undeploy() {
     do_drop_lam_data
     do_drop_cloudbeaver_data
     do_drop_jitsi_data
-    do_drop_sftp_data
     do_drop_cmis_data
     do_drop_caldav_data
     do_drop_chat
@@ -2729,9 +2694,6 @@ do_undeploy() {
     if [ "${DEPLOYMENT_LDAP_ENABLED}" == "true" ] && [ "${USER_DIRECTORY}" == "LDAP" ]; then
       # Close firewall port for LDAPS
       do_ufw_close_port ${DEPLOYMENT_LDAP_PORT} "Ldap Port" ${ADT_DEV_MODE}
-    fi
-    if [ "${DEPLOYMENT_SFTP_ENABLED}" == "true" ]; then
-      do_ufw_close_port ${DEPLOYMENT_SFTP_PORT} "Sftp Port" ${ADT_DEV_MODE}
     fi
 
     if [ "${DEPLOYMENT_CERTBOT_ENABLED}" == "true" ] && [ "${DEPLOYMENT_CERTBOT_UNDEPLOY_CERT_REMOVAL:-true}" == "true" ]; then 

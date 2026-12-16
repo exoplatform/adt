@@ -283,8 +283,13 @@ do_start_jitsi_rootless() {
   echo_info "Starting Jitsi prosody container ${DEPLOYMENT_JITSI_PROSODY_CONTAINER_NAME} based on image ghcr.io/jitsi/prosody:${DEPLOYMENT_JITSI_IMAGE_VERSION}"
   # Ensure there is no container with the same name
   delete_docker_container ${DEPLOYMENT_JITSI_PROSODY_CONTAINER_NAME}
+  # /config on tmpfs: the service accounts (focus, jvb, jibri, recorder) are recreated from the environment
+  # at every start. prosodyctl never updates an existing account, so a persistent /config (the image's
+  # anonymous volume) keeps stale passwords after a restart (not-authorized login loop).
   ${DOCKER_CMD} run \
     -d \
+    --tmpfs /config \
+    --tmpfs /prosody-plugins-custom \
     --env-file ${DEPLOYMENT_DIR}/jitsi.env \
     --network "${DEPLOYMENT_JITSI_NETWORK_NAME}" \
     --network-alias "xmpp.${DEPLOYMENT_JITSI_NETWORK_NAME}" \

@@ -36,7 +36,7 @@ func TestCardActionsWithHostileDescriptor(t *testing.T) {
 	evil := `javascript:alert(1)`
 	d := instances.Instance{
 		"DEPLOYMENT_EXT_HOST": "acc.example.org", "DEPLOYMENT_LOG_APPSRV_URL": evil, "DEPLOYMENT_LOG_APACHE_URL": evil,
-		"DEPLOYMENT_AWSTATS_URL": evil, "DEPLOYMENT_SFTP_LINK": evil, "DEPLOYMENT_SFTP_ENABLED": "true",
+		"DEPLOYMENT_AWSTATS_URL": evil,
 	}
 	out := DeploymentActions(d)
 	if strings.Contains(strings.ToLower(out), "javascript:") {
