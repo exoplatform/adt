@@ -148,6 +148,8 @@ Environment Variables
   DEPLOYMENT_LABELS                 : Comma separated labels for a deployment \" (default: none)
 
   DEPLOYMENT_SKIP_ACCOUNT_SETUP     : Do you want to skip the account creation form and use default accounts (default: false; values : true | false)
+  DEPLOYMENT_ROOT_PASSWORD_RANDOM   : Do you want the first start to give the root account a random password instead of showing the account creation form. The password is written once, owner-only, to <data dir>/bootstrap/root-password of the instance, and root must change it at the first sign-in (default: false; values : true | false). Ignored when DEPLOYMENT_SKIP_ACCOUNT_SETUP is true
+  DEPLOYMENT_ROOT_PASSWORD_FILE     : Absolute path of a file (readable by the deploy user, 1 KB at most) holding the password to give the root account at the first start, instead of showing the account creation form. It takes priority over DEPLOYMENT_ROOT_PASSWORD_RANDOM, root is not forced to change it, and only the path (never the password) goes to the server options (default: none). Ignored when DEPLOYMENT_SKIP_ACCOUNT_SETUP is true
   DEPLOYMENT_SKIP_REGISTER          : Do you want to skip the register step (default: false; values : true | false)
 
   DEPLOYMENT_APACHE_SECURITY        : Do you want to have a public or a private deployment (default: private; values : private | public)
@@ -521,6 +523,14 @@ initialize_product_settings() {
       configurable_env_var "DEPLOYMENT_CHAT_MONGODB_IMAGE" "mongo"      
 
       configurable_env_var "DEPLOYMENT_SKIP_ACCOUNT_SETUP" false
+      configurable_env_var "DEPLOYMENT_ROOT_PASSWORD_RANDOM" false
+      validate_value DEPLOYMENT_ROOT_PASSWORD_RANDOM '^(true|false)$' "it must be true or false"
+      configurable_env_var "DEPLOYMENT_ROOT_PASSWORD_FILE" ""
+      validate_value DEPLOYMENT_ROOT_PASSWORD_FILE '^/[A-Za-z0-9._/+-]{1,200}$' "an absolute path made of letters, digits, '.', '_', '/', '+' and '-' only"
+      if [ -n "${DEPLOYMENT_ROOT_PASSWORD_FILE}" ] && [ ! -s "${DEPLOYMENT_ROOT_PASSWORD_FILE}" ]; then
+        echo_error "DEPLOYMENT_ROOT_PASSWORD_FILE ${DEPLOYMENT_ROOT_PASSWORD_FILE} does not exist or is empty"
+        exit 1
+      fi
       configurable_env_var "DEPLOYMENT_DEPLOYMENT_SKIP_REGISTER" false
 
       configurable_env_var "DEPLOYMENT_LABELS" ""
@@ -2489,6 +2499,7 @@ do_start() {
   if [ ! -z "${DEPLOYMENT_IFRAMELY_LINK}" ]; then
     echo_info "IFRAMELY URL  : ${DEPLOYMENT_IFRAMELY_LINK}"
   fi
+  do_display_root_password
   if ${DEPLOYMENT_DEBUG_ENABLED:-false} ; then
     if ${DEPLOYMENT_DEBUG_EXPOSE_PORT}; then
       echo_info "DEBUG : ${DEPLOYMENT_EXT_HOST}:${DEPLOYMENT_DEBUG_PORT} (exposed, no authentication)"

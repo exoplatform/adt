@@ -313,6 +313,57 @@ do_get_plf_settings() {
 
 }
 
+#
+# Shows the root password that the server generated at its first start (DEPLOYMENT_ROOT_PASSWORD_RANDOM=true, Meeds-io/portal
+# accountsetup.root.password.random). The server writes it to <data dir>/bootstrap/root-password, owner-only, at the first
+# request it serves, and never logs it: the start summary makes that request, waits for the file and prints what it holds.
+# Silent for every instance that does not ask for it. The password is read from the file (never from a command line), and a
+# missing file is a warning, not a failure of the start. It must be changed at the first sign-in.
+#
+do_display_root_password() {
+  local _enabled="${EXO_ROOT_PASSWORD_RANDOM:-}" _local _file _password="" _i
+  if [ -z "${_enabled}" ]; then
+    # same default the server applies: the value rendered in the instance's bin/*-local file
+    for _local in "${DEPLOYMENT_DIR}/bin/setenv-local.sh" "${DEPLOYMENT_DIR}/bin/standalone-local.conf"; do
+      if [ -f "${_local}" ] && grep -q '^\[ -z \$EXO_ROOT_PASSWORD_RANDOM \] && EXO_ROOT_PASSWORD_RANDOM="true"$' "${_local}"; then
+        _enabled="true"
+      fi
+    done
+  fi
+  [ "${_enabled}" = "true" ] || return 0
+  # a password file takes priority over the random one: nothing is generated
+  local _custom="${EXO_ROOT_PASSWORD_FILE:-}"
+  if [ -z "${_custom}" ]; then
+    for _local in "${DEPLOYMENT_DIR}/bin/setenv-local.sh" "${DEPLOYMENT_DIR}/bin/standalone-local.conf"; do
+      if [ -f "${_local}" ] && grep -q '^\[ -z \$EXO_ROOT_PASSWORD_FILE \] && EXO_ROOT_PASSWORD_FILE="[^"]' "${_local}"; then
+        _custom="set"
+      fi
+    done
+  fi
+  [ -z "${_custom}" ] || return 0
+  # the server ignores the option when the account setup is skipped: nothing is generated
+  [ "${DEPLOYMENT_SKIP_ACCOUNT_SETUP:-false}" = "true" ] && return 0
+  _file="${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/bootstrap/root-password"
+  _file="${_file//\/\//\/}"
+  # the bootstrap runs at the first request: make one
+  curl --silent --output /dev/null --max-time 30 "http://localhost:${DEPLOYMENT_HTTP_PORT}/portal/" || true
+  for ((_i = 0; _i < ${ADT_ROOT_PASSWORD_WAIT:-30}; _i++)); do
+    [ -s "${_file}" ] && break
+    sleep 1
+  done
+  if [ -s "${_file}" ]; then
+    IFS= read -r _password < "${_file}" || true
+  fi
+  if [ -n "${_password}" ]; then
+    echo_info "Root account (to change at the first sign-in):"
+    echo_info " - Login    : root"
+    printf '\033[1;32m[INFO]\033[0m  - Password : %s\n' "${_password}"
+    echo_info " - File     : ${_file}"
+  else
+    echo_warn "No generated root password found in ${_file} (already changed, or the server did not generate one)"
+  fi
+}
+
 # #############################################################################
 # Env var to not load it several times
 _FUNCTIONS_PLF_LOADED=true

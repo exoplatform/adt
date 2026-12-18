@@ -39,8 +39,14 @@ for v in $'a.example.org\nErrorLog "|/bin/sh -c x"' $'a.example.org\nRequire all
 for v in exoplatform.org meeds.io example.com; do expect INSTANCE_DOMAIN yes "$v"; done
 for v in $'x.org\nrm' 'x y' 'x/y' '../x' 'x;y'; do expect INSTANCE_DOMAIN no "$v"; done
 
+for v in true false; do expect DEPLOYMENT_ROOT_PASSWORD_RANDOM yes "$v"; done
+for v in True 1 yes 'true;id' 'true false' $'true\nx' 'x$(id)' 'true"'; do expect DEPLOYMENT_ROOT_PASSWORD_RANDOM no "$v"; done
+
+for v in /srv/secrets/root-password /etc/adt/root.pw /a; do expect DEPLOYMENT_ROOT_PASSWORD_FILE yes "$v"; done
+for v in relative/path ../x '/a b' '/a;id' '/a$(id)' '/a"b' $'/a\nb' "/a'b" '/a`id`' '/a|b' "/$(printf 'a%.0s' {1..210})"; do expect DEPLOYMENT_ROOT_PASSWORD_FILE no "$v"; done
+
 # an empty value is not this function's business (the callers say elsewhere when a variable is required)
-for var in PRODUCT_VERSION INSTANCE_ID DEPLOYMENT_APACHE_VHOST_ALIAS INSTANCE_DOMAIN; do expect "$var" yes ""; done
+for var in PRODUCT_VERSION INSTANCE_ID DEPLOYMENT_APACHE_VHOST_ALIAS INSTANCE_DOMAIN DEPLOYMENT_ROOT_PASSWORD_RANDOM DEPLOYMENT_ROOT_PASSWORD_FILE; do expect "$var" yes ""; done
 
 # the stop itself: a refused value exits and says which variable
 out="$( SCRIPT_DIR="$ROOT"; ADT_DEBUG=false; source "$ROOT/_functions_core.sh"; set -u; INSTANCE_ID='a b'
