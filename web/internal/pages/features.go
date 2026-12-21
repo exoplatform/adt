@@ -151,10 +151,10 @@ func featuresPage(a *app.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	ciRebase := func(f string) string {
-		return "https://ci.exoplatform.org/job/exo-" + phpx.RawURLEncode(f) + "-fb-rebase-branch/"
+		return "https://ci.exoplatform.org/job/0-FB-rebase/job/exo-" + phpx.RawURLEncode(f) + "-fb-rebase-branch/"
 	}
 	ciDotRebase := func(f string) string {
-		return `<span class="ci-dot" title="Rebase build status (green: passing, red: failing, yellow: unstable, grey: not run)"><img src="https://ci.exoplatform.org/buildStatus/icon?job=exo-` + phpx.RawURLEncode(f) + `-fb-rebase-branch&amp;subject=&amp;status=+" loading="lazy" alt="Rebase build status for ` + esc(f) + `"></span>`
+		return `<span class="ci-dot" title="Rebase build status (green: passing, red: failing, yellow: unstable, grey: not run)"><img src="https://ci.exoplatform.org/buildStatus/icon?job=0-FB-rebase/exo-` + phpx.RawURLEncode(f) + `-fb-rebase-branch&amp;subject=&amp;status=+" loading="lazy" alt="Rebase build status for ` + esc(f) + `"></span>`
 	}
 	ciJob := func(project, f string) string {
 		return gitx.ModuleCiPrefix(project) + phpx.RawURLEncode(project) + "-" + phpx.RawURLEncode(f)
