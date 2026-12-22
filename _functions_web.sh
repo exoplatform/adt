@@ -34,7 +34,7 @@ web_sources_hash() {
 }
 
 # The golang image web/ is built with when no suitable Go is installed (go 1.27 in web/go.mod)
-ADT_WEB_GO_IMAGE_DEFAULT="golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280"
+ADT_WEB_GO_IMAGE_DEFAULT="golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa"
 
 # Build ${ADT_WEB_BIN}. A local Go (>= the version of go.mod) is used when there is one, otherwise the build runs in a
 # golang container, so the hosts need no Go toolchain. The binary is replaced atomically: a running service keeps the
