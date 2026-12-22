@@ -1,0 +1,68 @@
+name: Auto Bump Go build image
+# Opens a pull request when a new patch release exists for the Go minor version of web/go.mod. A new minor version is
+# upgraded by hand (web/go.mod and the local Go check of _functions_web.sh change with it).
+on:
+  schedule:
+    - cron: "0 10 * * 0-4" # Everyday at 10 AM UTC from Sunday to Thursday
+  workflow_dispatch:
+# The push and the pull request use a short-lived GitHub App token (exo-swf-automation): the token of the workflow itself
+# needs no right, and a pull request opened with it would not run the CI
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}
+jobs:
+  go-bumper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+      - name: Looking for Go updates
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          minor=$(awk '/^go /{print $2; exit}' web/go.mod | cut -d. -f1,2)
+          releases=$(curl -fsSL "https://go.dev/dl/?mode=json")
+          latest=$(jq -r '.[] | select(.stable) | .version' <<< "${releases}" | sed 's/^go//' \
+            | { grep -E "^${minor//./\\.}\.[0-9]+$" || true; } | sort -V | tail -1)
+          if [ -z "${latest}" ]; then
+            echo "::error::go.dev lists no release of Go ${minor}: it is no longer supported, upgrade web/go.mod"
+            exit 1
+          fi
+          digest=$(docker buildx imagetools inspect "golang:${latest}-alpine" --format '{{.Manifest.Digest}}')
+          if ! [[ "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Could not get the digest of golang:${latest}-alpine"
+            exit 1
+          fi
+          sed -Ei "s|^ADT_WEB_GO_IMAGE_DEFAULT=.*|ADT_WEB_GO_IMAGE_DEFAULT=\"golang:${latest}-alpine@${digest}\"|" _functions_web.sh
+          if git diff --quiet; then
+            echo "Nothing to update!"
+            exit 0
+          fi
+          # A rebuilt image of the same Go release has a new digest, hence a new branch
+          branch="chore/go-${latest}-${digest:7:12}"
+          if [ -n "$(gh pr list --head "${branch}" --state all --json number --jq '.[].number')" ]; then
+            echo "A pull request already exists for ${branch}"
+            exit 0
+          fi
+          title="chore: bump the Go build image to ${latest}"
+          git config user.email "exo-swf@exoplatform.com"
+          git config user.name "exo-swf"
+          git switch -c "${branch}"
+          git commit -am "${title}"
+          # --force: the branch of a run that failed before opening its pull request
+          git push --force origin "${branch}"
+          gh pr create --base master --head "${branch}" --title "${title}" \
+            --body "New default image of adt-web builds: \`golang:${latest}-alpine@${digest}\`. Release notes: https://go.dev/doc/devel/release#go${latest}"
