@@ -365,7 +365,6 @@ initialize_product_settings() {
       # Matrix
       configurable_env_var "DEPLOYMENT_MATRIX_ENABLED" false
       configurable_env_var "DEPLOYMENT_MATRIX_IMAGE" "matrixdotorg/synapse"
-      configurable_env_var "DEPLOYMENT_MATRIX_IMAGE_VERSION" "v1.118.0"
       configurable_env_var "DEPLOYMENT_MATRIX_ADMIN_USERNAME" "root"
       configurable_env_var "DEPLOYMENT_MATRIX_ADMIN_PASSWORD" "$(fqdn_rand_string 32 'admin-password' ${INSTANCE_KEY})"
       configurable_env_var "DEPLOYMENT_MATRIX_REGISTRATION_SHARED_KEY" "$(fqdn_rand_string 32 'reg-secret' ${INSTANCE_KEY})"
@@ -956,6 +955,7 @@ initialize_product_settings() {
               env_var "DEPLOYMENT_POSTGRESQL_DEFAULT_VERSION" "17" # Default version of the postgresql server to use
               env_var "DEPLOYMENT_MYSQL_ADDON_VERSION" "2.3.1" # Default version of the mysql driver addon to use
               env_var "DEPLOYMENT_POSTGRESQL_ADDON_VERSION" "2.5.4" # Default version of the jdbc postgresql driver addon to use
+              configurable_env_var "DEPLOYMENT_MATRIX_IMAGE_VERSION" "v1.118.0"
         elif [[ "${PRODUCT_VERSION}" =~ ^(7.3) ]]; then
               env_var "DEPLOYMENT_FORCE_JDBC_DRIVER_ADDON" "true"
               env_var "DEPLOYMENT_ES_IMAGE" "elasticsearch"
@@ -964,6 +964,7 @@ initialize_product_settings() {
               env_var "DEPLOYMENT_POSTGRESQL_DEFAULT_VERSION" "17" # Default version of the postgresql server to use
               env_var "DEPLOYMENT_MYSQL_ADDON_VERSION" "2.3.1" # Default version of the mysql driver addon to use
               env_var "DEPLOYMENT_POSTGRESQL_ADDON_VERSION" "2.5.4" # Default version of the jdbc postgresql driver addon to use
+              configurable_env_var "DEPLOYMENT_MATRIX_IMAGE_VERSION" "v1.118.0"
         elif [[ "${PRODUCT_VERSION}" =~ ^(7.2) ]]; then
               env_var "DEPLOYMENT_FORCE_JDBC_DRIVER_ADDON" "true"
               env_var "DEPLOYMENT_ES_IMAGE" "elasticsearch"
@@ -972,6 +973,7 @@ initialize_product_settings() {
               env_var "DEPLOYMENT_POSTGRESQL_DEFAULT_VERSION" "17" # Default version of the postgresql server to use
               env_var "DEPLOYMENT_MYSQL_ADDON_VERSION" "2.2.0" # Default version of the mysql driver addon to use
               env_var "DEPLOYMENT_POSTGRESQL_ADDON_VERSION" "2.5.3" # Default version of the jdbc postgresql driver addon to use
+              configurable_env_var "DEPLOYMENT_MATRIX_IMAGE_VERSION" "v1.118.0"
         elif [[ "${PRODUCT_VERSION}" =~ ^(7.1) ]]; then
               env_var "DEPLOYMENT_FORCE_JDBC_DRIVER_ADDON" "true"
               env_var "DEPLOYMENT_ES_IMAGE" "elasticsearch"
@@ -980,6 +982,7 @@ initialize_product_settings() {
               env_var "DEPLOYMENT_POSTGRESQL_DEFAULT_VERSION" "17" # Default version of the postgresql server to use
               env_var "DEPLOYMENT_MYSQL_ADDON_VERSION" "2.1.0" # Default version of the mysql driver addon to use
               env_var "DEPLOYMENT_POSTGRESQL_ADDON_VERSION" "2.5.1" # Default version of the jdbc postgresql driver addon to use
+              configurable_env_var "DEPLOYMENT_MATRIX_IMAGE_VERSION" "v1.118.0"
         elif [[ "${PRODUCT_VERSION}" =~ ^(7.0) ]]; then
               env_var "DEPLOYMENT_FORCE_JDBC_DRIVER_ADDON" "true"
               env_var "DEPLOYMENT_ES_IMAGE" "elasticsearch"
@@ -988,6 +991,7 @@ initialize_product_settings() {
               env_var "DEPLOYMENT_POSTGRESQL_DEFAULT_VERSION" "17" # Default version of the postgresql server to use
               env_var "DEPLOYMENT_MYSQL_ADDON_VERSION" "2.1.0" # Default version of the mysql driver addon to use
               env_var "DEPLOYMENT_POSTGRESQL_ADDON_VERSION" "2.5.0" # Default version of the jdbc postgresql driver addon to use
+              configurable_env_var "DEPLOYMENT_MATRIX_IMAGE_VERSION" "v1.118.0"
         elif [[ "${PRODUCT_VERSION}" =~ ^(1.5) ]]; then
               env_var "DEPLOYMENT_FORCE_JDBC_DRIVER_ADDON" "true"
               env_var "DEPLOYMENT_ES_IMAGE" "exoplatform/elasticsearch"
@@ -1136,6 +1140,7 @@ initialize_product_settings() {
               env_var "DEPLOYMENT_MYSQL_DEFAULT_VERSION" "8.4.3" # Default version of the mysql server to use
               env_var "DEPLOYMENT_POSTGRESQL_DEFAULT_VERSION" "17" # Default version of the postgresql server to use
               configurable_env_var "DEPLOYMENT_JITSI_IMAGE_VERSION" "stable-9457"
+              configurable_env_var "DEPLOYMENT_MATRIX_IMAGE_VERSION" "v1.118.0"
 
               
               # TO DO Once onlyoffice/documentserver-ie:6.1 is released, switch to that image and use a fixed version
@@ -1153,6 +1158,7 @@ initialize_product_settings() {
               env_var "DEPLOYMENT_MYSQL_DEFAULT_VERSION" "8.4.7" # Default version of the mysql server to use
               env_var "DEPLOYMENT_POSTGRESQL_DEFAULT_VERSION" "17" # Default version of the postgresql server to use
               configurable_env_var "DEPLOYMENT_JITSI_IMAGE_VERSION" "stable-10431"
+              configurable_env_var "DEPLOYMENT_MATRIX_IMAGE_VERSION" "v1.144.0"
 
 
               # TO DO Once onlyoffice/documentserver-ie:6.1 is released, switch to that image and use a fixed version
@@ -1170,6 +1176,7 @@ initialize_product_settings() {
               env_var "DEPLOYMENT_MYSQL_DEFAULT_VERSION" "8.4.9" # Default version of the mysql server to use
               env_var "DEPLOYMENT_POSTGRESQL_DEFAULT_VERSION" "17" # Default version of the postgresql server to use
               configurable_env_var "DEPLOYMENT_JITSI_IMAGE_VERSION" "stable-10888"
+              configurable_env_var "DEPLOYMENT_MATRIX_IMAGE_VERSION" "v1.144.0"
 
 
               # TO DO Once onlyoffice/documentserver-ie:6.1 is released, switch to that image and use a fixed version
