@@ -77,7 +77,7 @@ func BuildTableTitleDev(branch string) string {
 		return "Platform " + b + " based builds (Maintenance)"
 	case "7.2.x":
 		return "Platform or Meeds " + b + " based builds (Maintenance)"
-	case "7.3.x":
+	case "7.3.x", "8.0.x":
 		return "Platform or Meeds " + b + " based builds (R&D) - next product release (no date yet)"
 	case "5.x":
 		return "Platform " + b + " based builds (R&D) - perhaps next features ;-)"
