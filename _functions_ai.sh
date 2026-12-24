@@ -77,7 +77,7 @@ do_start_ai() {
   ${DOCKER_CMD} run \
     -d \
     -h "${DEPLOYMENT_AI_CONTAINER_NAME}" \
-    -p "${DEPLOYMENT_AI_PORT}:11434" \
+    -p "127.0.0.1:${DEPLOYMENT_AI_PORT}:11434" \
     -v "${DEPLOYMENT_DIR}/ollama:/root/.ollama" \
     -e OLLAMA_NUM_PARALLEL=${DEPLOYMENT_AI_OLLAMA_NUM_PARALLEL} \
     -e OLLAMA_HOST=0.0.0.0 \

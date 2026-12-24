@@ -16,15 +16,22 @@ MODS="$(dirname "$(find /usr/lib64/httpd /usr/lib/apache2 /usr/lib/httpd -name m
 W="$(mktemp -d)"; trap 'kill "$(cat "$W/httpd.pid" 2>/dev/null)" 2>/dev/null; rm -rf "$W"' EXIT
 mkdir -p "$W/www" "$W/logs"; echo ok > "$W/www/index.html"
 PORT=18141
-SESS='ABCdef123_-+/='
+# cookie values are canonical base64, as mod_session_crypto writes them
+SESS="$(printf '%s' 'the-evicted-session' | base64)"
+OTHER="$(printf '%s' 'another-session-01' | base64)"
+ONEPAD="$(printf '%s' 'the-evicted-session1' | base64)"
+# the same bytes with a spare bit of the last significant character set: A>B, Q>R, g>h, w>x before "==", and the next
+# character of the alphabet before "="
+flip() { local v="${1%%=*}" pad; pad="${1#"$v"}"; printf '%s%s%s' "${v%?}" "$(printf '%s' "${v: -1}" | tr 'AQgwEIMUYcko048' 'BRhxFJNVZdlp159')" "$pad"; }
 printf '%s\n' "$(printf '%s' "$SESS" | sha1sum | cut -d' ' -f1)" > "$W/revoked.txt"
+printf '%s\n' "$(printf '%s' "$ONEPAD" | sha1sum | cut -d' ' -f1)" >> "$W/revoked.txt"
 
 # the Require lines of the first <RequireAll> that mention the cookie, with the template variable filled in
 RULES="$(sed -n '/<RequireAll>/,/<\/RequireAll>/p' "$TEMPLATE" | grep -E 'Require +expr +"(!\(%\{req:Cookie\}|-z %\{req:Cookie2\}|%\{req:Cookie\} !~)' | sed "s#{{ ADT_DATA }}/var/sessions/revoked.txt#$W/revoked.txt#")"
 # both places that check revocation (all employees, and the stricter admin rule) must carry the same three lines
-[ "$(printf '%s\n' "$RULES" | wc -l)" -eq 6 ] && [ "$(printf '%s\n' "$RULES" | head -3)" = "$(printf '%s\n' "$RULES" | tail -3)" ] \
-  || { echo "FAIL: expected the same 3 cookie rules in each of the 2 RequireAll blocks, found: $RULES"; exit 1; }
-RULES="$(printf '%s\n' "$RULES" | head -3)"
+[ "$(printf '%s\n' "$RULES" | wc -l)" -eq 10 ] && [ "$(printf '%s\n' "$RULES" | head -5)" = "$(printf '%s\n' "$RULES" | tail -5)" ] \
+  || { echo "FAIL: expected the same 5 cookie rules in each of the 2 RequireAll blocks, found: $RULES"; exit 1; }
+RULES="$(printf '%s\n' "$RULES" | head -5)"
 
 run() { # name, rules
   cat > "$W/httpd.conf" <<CONF
@@ -60,8 +67,9 @@ expect() { # want label curl-args...
 cases() {
   expect 403 "evicted cookie, canonical"                       -H "Cookie: adt_session=$SESS"
   expect 403 "evicted, after another cookie"                   -H "Cookie: a=b; adt_session=$SESS"
-  expect 200 "valid session"                                   -H "Cookie: adt_session=OtherSession123"
-  expect 200 "valid, among other cookies"                      -H "Cookie: a=b; theme=dark; adt_session=OtherSession123; z=1"
+  expect 200 "valid session"                                   -H "Cookie: adt_session=$OTHER"
+  expect 200 "valid, among other cookies"                      -H "Cookie: a=b; theme=dark; adt_session=$OTHER; z=1"
+  expect 200 "a cookie whose name ends like the session one"   -H "Cookie: x_adt_session=1; adt_session=$OTHER"
   expect 200 "no session cookie"                               -H "Cookie: a=b"
   expect 200 "no cookie"
 }
@@ -73,11 +81,23 @@ variants() { want="$1"
   expect "$want" "evicted, only in a Cookie2 header"           -H "Cookie2: adt_session=$SESS"
 }
 
+# the base64 decoder ignores what follows the value and missing padding: same session, another sha1
+padding_variants() { want="$1"
+  expect "$want" "evicted, a character appended"               -H "Cookie: adt_session=$SESS!"
+  expect "$want" "evicted, padding appended"                   -H "Cookie: adt_session=$SESS="
+  expect "$want" "evicted, padding stripped"                   -H "Cookie: adt_session=${SESS%%=*}"
+  expect "$want" "evicted, spare bit set before =="            -H "Cookie: adt_session=$(flip "$SESS")"
+  expect "$want" "evicted, spare bit set before ="             -H "Cookie: adt_session=$(flip "$ONEPAD")"
+  expect "$want" "evicted, a second session cookie"            -H "Cookie: adt_session=$OTHER; adt_session=$SESS!"
+}
+
 # 1. the rule of the template: every variant is refused, the real sessions are not
-MODE=template; run template "$RULES"; cases; variants 403
-expect 200 "valid session, another cookie holding a comma"     -H "Cookie: prefs=a,b; adt_session=OtherSession123"
+MODE=template; run template "$RULES"; cases; variants 403; padding_variants 403
+expect 200 "valid session, another cookie holding a comma"     -H "Cookie: prefs=a,b; adt_session=$OTHER"
 stop
-# 2. the first rule alone (what the template had before): the test must be able to see the bypass
+# 2. without the canonical-value rules the padding variants get through: the test must be able to see that bypass too
+MODE=no-canonical; run nocanon "$(printf '%s\n' "$RULES" | head -3)"; cases; padding_variants 200; stop
+# 3. the first rule alone (what the template had before): the test must be able to see the bypass
 MODE=old-rule; run old "$(printf '%s\n' "$RULES" | head -1)"; cases; variants 200; stop
 if [ "$fail" -ne 0 ]; then echo "revocation-cookie: FAILED"; exit 1; fi
 echo "revocation-cookie: ok (every cookie variant of an evicted session is refused; the old rule let them through)"

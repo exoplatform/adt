@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"html"
 	"net/url"
 	"regexp"
 	"strings"
@@ -34,7 +35,7 @@ func hrefTarget(s string) string {
 			return -1
 		}
 		return r
-	}, s))
+	}, html.UnescapeString(s)))
 	for _, p := range scriptSchemes {
 		if strings.HasPrefix(l, p) {
 			return "#"

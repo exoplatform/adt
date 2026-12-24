@@ -103,7 +103,7 @@ do_start_clamav() {
   ${DOCKER_CMD} run \
     -d \
     -h 'clamav' \
-    -p "${DEPLOYMENT_CLAMAV_PORT}:3310" \
+    -p "127.0.0.1:${DEPLOYMENT_CLAMAV_PORT}:3310" \
     $VOLUMES \
     --entrypoint /usr/local/bin/clamav-entrypoint.sh  \
     --health-cmd='nc -z 127.0.0.1 3310' \

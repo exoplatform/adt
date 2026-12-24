@@ -5,7 +5,6 @@ RECORDINGS_DIR=$1
 LOG_DIR=${JIBRI_LOGS_DIR:-/config/logs}
 mkdir -p "$LOG_DIR"
 echo "[debug] CALL APP URL: $CALL_APP_URL" >> $LOG_DIR/finalize.log
-echo "[debug] EXO_JWT_SECRET: $EXO_JWT_SECRET" >> $LOG_DIR/finalize.log
 
 # Build JWT
 jwt_header=$(echo -n '{"alg":"HS256","typ":"JWT"}' | base64 -w 0 | sed s/\+/-/g | sed 's/\//_/g' | sed -E s/=+$//)
@@ -17,8 +16,6 @@ payload=$(echo -n "$payloadJson" | base64 -w 0 | sed s/\+/-/g | sed 's/\//_/g' |
 hmac_signature=$(echo -n "${jwt_header}.${payload}" | openssl dgst -sha256 -hmac "$EXO_JWT_SECRET" -binary | base64 -w 0 | sed s/\+/-/g | sed 's/\//_/g' | sed -E s/=+$//)
 
 jwt="${jwt_header}.${payload}.${hmac_signature}"
-
-echo "[debug] Generated JWT: $jwt" >> $LOG_DIR/finalize.log
 
 files=( $RECORDINGS_DIR/*.mp4 )
 recording=$(basename ${files[0]})

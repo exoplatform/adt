@@ -299,4 +299,6 @@ case "${ACTION}" in
   ;;
 esac
 
+assert_dataset_transferred
+
 exit 0

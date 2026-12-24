@@ -20,9 +20,6 @@ func init() {
 	funcs["debugXURL"] = phpx.URLEncode
 }
 
-// Hide the value of the sensitive keys of a descriptor. INSTANCE_KEY is the identifier, not a secret.
-var sensitiveKey = regexp.MustCompile(`(?i)PASS(WORD|PHRASE)?|PASSWD|SECRET|TOKEN|PRIVATE|CREDENTIAL|API_?KEY|_KEY$`)
-
 var iniKeyOrder = regexp.MustCompile(`(?m)^[ \t]*([^\s=\[;]+)[ \t]*(?:\[[^\]\r\n]*\])?[ \t]*=`)
 
 // descriptorArray converts a parsed descriptor into an ordered array for the dump: keys in the order they
@@ -47,7 +44,7 @@ func descriptorArray(content string, d map[string]any) debugx.Array {
 	out := make(debugx.Array, 0, len(keys))
 	for _, k := range keys {
 		v := d[k]
-		if sensitiveKey.MatchString(k) && k != "INSTANCE_KEY" {
+		if instances.IsSecretKey(k) {
 			if s, ok := v.(string); !ok || s != "" {
 				v = "********"
 			}

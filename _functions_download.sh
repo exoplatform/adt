@@ -145,9 +145,9 @@ do_download_maven_artifact() {
 
   # Credentials and options
   if [ -n "$_repositoryUsername" ]; then
-    _curlOptions="--fail --show-error --location-trusted -u $_repositoryUsername:$_repositoryPassword" # Repository credentials and options
+    _curlOptions="--fail --show-error --location -u $_repositoryUsername:$_repositoryPassword" # Repository credentials and options
   else
-    _curlOptions="--fail --show-error --location-trusted"
+    _curlOptions="--fail --show-error --location"
   fi
 
   # Create the directory where we will download it
@@ -435,9 +435,9 @@ do_http_download_with_sha1() {
   local _curlOptions="";
   # Credentials and options
   if [ -n "$_httpUsername" ]; then
-    _curlOptions="--fail --show-error --location-trusted -u $_httpUsername:$_httpPassword" # Repository credentials and options
+    _curlOptions="--fail --show-error --location -u $_httpUsername:$_httpPassword" # Repository credentials and options
   else
-    _curlOptions="--fail --show-error --location-trusted"
+    _curlOptions="--fail --show-error --location"
   fi
 
   # Create the directory where we will download it

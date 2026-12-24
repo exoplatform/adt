@@ -325,5 +325,5 @@ func BuildRestartLink(d instances.Instance, fallbackURL string) string {
 	if d.Has("DEPLOYMENT_BUILD_URL") {
 		url = d.Str("DEPLOYMENT_BUILD_URL") + "/build?delay=0sec"
 	}
-	return tpl.Must("comp_restart_link", url)
+	return tpl.Must("comp_restart_link", hrefTarget(url))
 }

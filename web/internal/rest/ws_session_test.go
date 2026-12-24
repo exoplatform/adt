@@ -428,3 +428,20 @@ func TestLogoutWithoutSessionIsHarmless(t *testing.T) {
 		t.Fatalf("POST /logout: %d, the session is revoked: %v", w.Code, e.store.IsRevoked(e.request(alice)))
 	}
 }
+
+// A link on another site, or on a deployed instance (same-site), carries the SameSite=Lax cookie: it must not end the
+// user's session.
+func TestLogoutFromAnotherSiteIsIgnored(t *testing.T) {
+	for _, site := range []string{"cross-site", "same-site"} {
+		e := newSessionEnv(t)
+		e.login(alice)
+		r := e.request(alice)
+		r.URL.Path = "/logout"
+		r.Header.Set("Sec-Fetch-Site", site)
+		w := httptest.NewRecorder()
+		e.a.Handler().ServeHTTP(w, r)
+		if w.Header().Get("Location") == "/do-logout" || e.store.IsRevoked(e.request(alice)) {
+			t.Fatalf("%s sign-out: %d -> %q", site, w.Code, w.Header().Get("Location"))
+		}
+	}
+}

@@ -248,6 +248,18 @@ find_instance_file() {
  "$_patchDir/$_product-${PRODUCT_VERSION}-$_basename"
 }
 
+# Boolean parameters are run as commands ('if ${DEPLOYMENT_CHAT_ENABLED}'): anything but true/false would be executed
+validate_ci_booleans() {
+  local _name
+  for _name in $(compgen -v); do
+    case "${_name}" in
+      DEPLOYMENT_*_ENABLED|DEPLOYMENT_CHAT_EMBEDDED|DEPLOYMENT_ES_EMBEDDED|DEPLOYMENT_DEBUG_EXPOSE_PORT|DEPLOYMENT_FORCE_JDBC_DRIVER_ADDON|DEPLOYMENT_KEYCLOAK_SAML_LOGIN_PAGE|DEPLOYMENT_KEYCLOAK_SAML_SESSION_VALVE|DEPLOYMENT_SAML_LOGIN_PAGE_SUPPORTED|DEPLOYMENT_SAML_SP_NAMING|DEPLOYMENT_SKIP_REGISTER|DEPLOYMENT_SKIP_ACCOUNT_SETUP)
+        validate_value "${_name}" '^(true|false)$' "true or false only"
+        ;;
+    esac
+  done
+}
+
 #
 # Decode command line parameters
 #
@@ -258,6 +270,10 @@ initialize_product_settings() {
   validate_value PRODUCT_NAME    '^[A-Za-z][A-Za-z0-9_-]{0,40}$'            "letters, digits, '-' and '_' only (41 at most), starting with a letter"
   validate_value PRODUCT_VERSION '^[A-Za-z0-9][A-Za-z0-9._+-]{0,80}$'       "letters, digits, '.', '_', '+' and '-' only (81 at most)"
   validate_value INSTANCE_ID     '^[A-Za-z0-9][A-Za-z0-9._-]{0,40}$'        "letters, digits, '.', '_' and '-' only (41 at most)"
+  validate_value DEPLOYMENT_PORT_PREFIX '^[0-9]{1,3}$' "one to three digits"
+  validate_value DS_FILENAME      '^[A-Za-z0-9][A-Za-z0-9._+-]*$' "a file name prefix (letters, digits, '.', '_', '+' and '-')"
+  validate_value DS_TARGET_SERVER '^([A-Za-z0-9_][A-Za-z0-9._-]*@)?[A-Za-z0-9][A-Za-z0-9.-]*$' "[user@]host"
+  validate_ci_booleans
 
   # Docker properties
   configurable_env_var "DEPLOYMENT_DOCKER_HOST"     "unix://"
@@ -305,6 +321,7 @@ initialize_product_settings() {
       configurable_env_var "DEPLOYMENT_ADDONS_MANAGER_PATCHES_NOCOMPAT_MODE" "" # used for add-on manager --no-compat parameter when installing patches (default: none) (possible values: true / false)
       # Comma separated list of patches to install using addon-ons manager. Empty string for none. (default: none)
       configurable_env_var "DEPLOYMENT_PATCHES" ""
+      # http on purpose: https://patches.exoplatform.org asks for basic auth
       configurable_env_var "DEPLOYMENT_PATCHES_CATALOG" "http://patches.exoplatform.org/catalog.json"
       configurable_env_var "DEPLOYMENT_ADDONS_MANAGER_PATCHES_CONFLICT_MODE" "overwrite" # used for add-on manager --conflict parameter (default: overwrite) (possible values: fail / skip / overwrite)
       # Comma separated list of addons to remove using addon-ons manager. Empty string for none. (default: none)
@@ -1511,6 +1528,25 @@ do_download_dataset() {
   echo_info "Done"
 }
 
+# A failure is remembered instead of aborting: in a restart the instance is stopped at this point and must be started
+do_transfer_dataset(){
+  echo_info "DS_TARGET_SERVER is specified to ${DS_TARGET_SERVER}. Starting transfer..."
+  if rsync -Pav -e "ssh -o StrictHostKeyChecking=accept-new" ${DS_DIR}/${DS_FILENAME}.tar.zst ${DS_TARGET_SERVER}:${DS_DIR}/${DS_FILENAME}.tar.zst; then
+    echo_info "Transfer done."
+  else
+    DS_TRANSFER_FAILED=true
+    echo_warn "Transfer to ${DS_TARGET_SERVER} failed (check its host key in known_hosts). The dataset stays in ${DS_DIR}."
+  fi
+}
+
+# Called at the end of adt.sh: the job fails when the dataset did not reach its target
+assert_dataset_transferred(){
+  if [ "${DS_TRANSFER_FAILED:-false}" == "true" ]; then
+    echo_error "The dataset was not transferred to ${DS_TARGET_SERVER}"
+    exit 1
+  fi
+}
+
 do_dump_dataset(){
   # System dependent settings
   if ${LINUX}; then
@@ -1580,9 +1616,7 @@ do_dump_dataset(){
   echo_info "Dataset ${DS_DIR}/${DS_FILENAME}.tar.zst has been successfuly created!"
   sudo rm -rf "${_dumpdir}"
   if [ ! -z "${DS_TARGET_SERVER:-}" ]; then
-    echo_info "DS_TARGET_SERVER is specified to ${DS_TARGET_SERVER}. Starting transfer..."
-    rsync -Pav -e "ssh -o StrictHostKeyChecking=no" ${DS_DIR}/${DS_FILENAME}.tar.zst ${DS_TARGET_SERVER}:${DS_DIR}/${DS_FILENAME}.tar.zst
-    echo_info "Transfer done."
+    do_transfer_dataset
   fi
 
 }
@@ -2506,7 +2540,7 @@ do_start() {
   echo_info " - URL              : ${DEPLOYMENT_JMX_URL}"
   echo_info " - Read only access : acceptanceMonitor/${DEPLOYMENT_JMX_READONLY_PASSWORD}"
   echo_info " - Write access     : acceptanceControl/${DEPLOYMENT_JMX_READWRITE_PASSWORD}"
-  if [ ! -z "${DEPLOYMENT_MATRIX_ENABLED}" ]; then
+  if ${DEPLOYMENT_MATRIX_ENABLED:-false}; then
     echo_info "Matrix : ${DEPLOYMENT_MATRIX_ADMIN_USERNAME}/${DEPLOYMENT_MATRIX_ADMIN_PASSWORD}"
   fi
   if [ ! -z "${DEPLOYMENT_CALDAV_ENABLED:-}" ] && ${DEPLOYMENT_CALDAV_ENABLED}; then

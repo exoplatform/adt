@@ -39,6 +39,27 @@ for v in $'a.example.org\nErrorLog "|/bin/sh -c x"' $'a.example.org\nRequire all
 for v in exoplatform.org meeds.io example.com; do expect INSTANCE_DOMAIN yes "$v"; done
 for v in $'x.org\nrm' 'x y' 'x/y' '../x' 'x;y'; do expect INSTANCE_DOMAIN no "$v"; done
 
+# the port prefix is evaluated arithmetically by bash, the dataset name and target are words of rm, tar, rsync and ssh
+for v in 80 8 443; do expect DEPLOYMENT_PORT_PREFIX yes "$v"; done
+for v in 'a[$(id)]' '8 0' 'x' '8+1' '1234'; do expect DEPLOYMENT_PORT_PREFIX no "$v"; done
+for v in plf-7.3.x CURRENT my_dataset.v2 meeds-develop; do expect DS_FILENAME yes "$v"; done
+for v in '../x' 'a/b' 'a b' '-rf' '*' 'a$(id)'; do expect DS_FILENAME no "$v"; done
+for v in acc02.exoplatform.org prdacc@acc03.exoplatform.org; do expect DS_TARGET_SERVER yes "$v"; done
+for v in '-e@x' '-e sh' 'host -e sh' 'a@-oProxyCommand=id' 'host:/etc' 'a;b'; do expect DS_TARGET_SERVER no "$v"; done
+
+# boolean parameters are run as commands ('if ${X}'): initialize_product_settings must refuse anything but true/false
+booleans() ( SCRIPT_DIR="$ROOT"; ADT_DEBUG=false; source "$ROOT/_functions_core.sh"; source "$ROOT/_functions.sh" >/dev/null 2>&1
+             echo_error() { :; }; export "$1=$2"; validate_ci_booleans ) >/dev/null 2>&1
+for v in true false ""; do booleans DEPLOYMENT_CHAT_ENABLED "$v" || { echo "FAIL: boolean [$v] refused"; fail=1; }; done
+for n in DEPLOYMENT_CHAT_ENABLED DEPLOYMENT_CHAT_EMBEDDED DEPLOYMENT_DEBUG_EXPOSE_PORT DEPLOYMENT_SKIP_REGISTER; do
+  for v in id 'id -un' 'TRUE'; do booleans "$n" "$v" && { echo "FAIL: $n [$v] accepted"; fail=1; }; done
+done
+
+# and initialize_product_settings, where the CI parameters enter, does call it
+out="$( SCRIPT_DIR="$ROOT"; ADT_DEBUG=false; source "$ROOT/_functions_core.sh"; source "$ROOT/_functions.sh" >/dev/null 2>&1
+        echo_error() { echo "$*"; }; export ACTION=deploy DEPLOYMENT_CHAT_ENABLED=id; initialize_product_settings 2>&1 )"
+case "$out" in *"DEPLOYMENT_CHAT_ENABLED is not valid"*) ;; *) echo "FAIL: initialize_product_settings accepts a boolean that is a command"; fail=1;; esac
+
 # an empty value is not this function's business (the callers say elsewhere when a variable is required)
 for var in PRODUCT_VERSION INSTANCE_ID DEPLOYMENT_APACHE_VHOST_ALIAS INSTANCE_DOMAIN; do expect "$var" yes ""; done
 

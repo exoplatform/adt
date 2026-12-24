@@ -18,6 +18,12 @@ import (
 // for a request without a session of its own: only the holder of the cookie can name it.
 func init() {
 	app.HandleFunc("GET /logout", func(a *app.App, w http.ResponseWriter, r *http.Request) {
+		// the session cookie is SameSite=Lax: a link on another site, or on a deployed instance (a sibling host), must
+		// not end the user's session
+		if crossSite(r) {
+			http.Redirect(w, r, "/", http.StatusFound)
+			return
+		}
 		sessions.For(a.Cfg.DataDir).Logout(r)
 		// the browsers that registered for push notifications under this session stop receiving them
 		if err := a.Push.RemoveSession(sessions.ID(r)); err != nil {
