@@ -145,6 +145,7 @@ Environment Variables
   PRODUCT_VERSION                   : The version of the product. Can be either a release (X.Y.Z), a snapshot (X.Y.Z-SNAPSHOT), or a continuous deployment using -MLT (latest) / -MBL (before latest) / -GA (latest GA release only, no milestone/RC/CP/build suffix) with optional Z wildcard for the minor version (e.g. 7.2.0-MLT, 7.2.Z-MLT, 7.2.Z-meed-MLT or 7.2.Z-GA)
   INSTANCE_ID                       : The id of the instance. Use this property to deploy several time the same PRODUCT_NAME and PRODUCT_VERSION couple (default: none)
 
+  DEPLOYMENT_HEALTHCHECK_TIMEOUT    : Seconds to wait for /healthcheck to answer 200 after a Tomcat startup, 8.0+ (default: 120)
   DEPLOYMENT_LABELS                 : Comma separated labels for a deployment \" (default: none)
 
   DEPLOYMENT_SKIP_ACCOUNT_SETUP     : Do you want to skip the account creation form and use default accounts (default: false; values : true | false)
@@ -2531,6 +2532,10 @@ do_start() {
   set -e
   cd -
   echo_info "Server started"
+  # Only 8.0+ instances are checked
+  if [ "${DEPLOYMENT_APPSRV_TYPE}" = "tomcat" ] && [[ "${PRODUCT_VERSION}" =~ ^([89]|[1-9][0-9]+)\. ]]; then
+    do_check_health
+  fi
   echo_info "URL  : ${DEPLOYMENT_URL}"
   echo_info "Logs : ${DEPLOYMENT_LOG_URL}"
   if ${DEPLOYMENT_FRONTAIL_ENABLED:-false}; then 
@@ -2568,6 +2573,37 @@ do_start() {
   fi
   do_announce_deployed
   )
+}
+
+#
+# Asks the platform whether it is healthy once Tomcat has started: warns, never fails
+#
+do_check_health() {
+  local _url="http://localhost:${DEPLOYMENT_HTTP_PORT}/healthcheck"
+  local _timeout=${DEPLOYMENT_HEALTHCHECK_TIMEOUT:-120}
+  local _code
+  if ! [[ "${_timeout}" =~ ^(0|[1-9][0-9]{0,5})$ ]]; then
+    echo_warn "DEPLOYMENT_HEALTHCHECK_TIMEOUT must be a number of seconds, using 120"
+    _timeout=120
+  fi
+  local _deadline=$((SECONDS + _timeout))
+  echo_info "Checking ${_url} ..."
+  while true; do
+    _code=$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 10 "${_url}") || true
+    case "${_code}" in
+      200)
+        echo_info "Health check OK"
+        return 0
+        ;;
+      404)
+        echo_info "No health check endpoint on this version, skipped"
+        return 0
+        ;;
+    esac
+    [ ${SECONDS} -ge ${_deadline} ] && break
+    sleep 5
+  done
+  echo_warn "Health check still failing after ${_timeout}s (last HTTP code: ${_code}), check the server logs"
 }
 
 #
