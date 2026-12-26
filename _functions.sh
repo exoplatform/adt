@@ -149,6 +149,8 @@ Environment Variables
   DEPLOYMENT_LABELS                 : Comma separated labels for a deployment \" (default: none)
 
   DEPLOYMENT_SKIP_ACCOUNT_SETUP     : Do you want to skip the account creation form and use default accounts (default: false; values : true | false)
+  DEPLOYMENT_ROOT_PASSWORD_RANDOM   : (8.0+ only) Does the first start give the root account a random password instead of showing the account creation form. The password is written once, owner-only, to <data dir>/bootstrap/root-password of the instance, and root must change it at the first sign-in (default: true for a new 8.0+ instance, false when data are kept or restored (DEPLOYMENT_MODE) and before 8.0; values : true | false). Ignored when DEPLOYMENT_SKIP_ACCOUNT_SETUP or DEPLOYMENT_DEV_ENABLED is true
+  DEPLOYMENT_ROOT_PASSWORD_FILE     : (8.0+ only) Absolute path of a file (readable by the deploy user, 1 KB at most) holding the password to give the root account at the first start, instead of showing the account creation form. It takes priority over DEPLOYMENT_ROOT_PASSWORD_RANDOM, root is not forced to change it, and only the path (never the password) goes to the server options (default: none). Ignored when DEPLOYMENT_SKIP_ACCOUNT_SETUP or DEPLOYMENT_DEV_ENABLED is true
   DEPLOYMENT_SKIP_REGISTER          : Do you want to skip the register step (default: false; values : true | false)
 
   DEPLOYMENT_APACHE_SECURITY        : Do you want to have a public or a private deployment (default: private; values : private | public)
@@ -259,6 +261,46 @@ validate_ci_booleans() {
         ;;
     esac
   done
+}
+
+#
+# The platform bootstraps the root password from 8.0: older versions would ignore the options, so they are dropped with a warning
+#
+supports_root_password_bootstrap() {
+  [[ "${PRODUCT_VERSION}" =~ ^([89]|[1-9][0-9]+)\. ]]
+}
+
+# NO_DATA, or an instance that was never deployed and so has nothing to keep
+starts_from_empty_data() {
+  case "${DEPLOYMENT_MODE:-NO_DATA}" in
+    NO_DATA) return 0 ;;
+    RESTORE_DATASET) return 1 ;;
+  esac
+  [ ! -e "${ADT_CONF_DIR}/${INSTANCE_KEY}.${ACCEPTANCE_HOST}" ]
+}
+
+restrict_root_password_options() {
+  supports_root_password_bootstrap && return 0
+  if [ "${DEPLOYMENT_ROOT_PASSWORD_RANDOM}" = "true" ] || [ -n "${DEPLOYMENT_ROOT_PASSWORD_FILE}" ]; then
+    echo_warn "DEPLOYMENT_ROOT_PASSWORD_RANDOM and DEPLOYMENT_ROOT_PASSWORD_FILE need 8.0 or later: ignored for ${PRODUCT_VERSION}"
+  fi
+  env_var "DEPLOYMENT_ROOT_PASSWORD_RANDOM" false
+  env_var "DEPLOYMENT_ROOT_PASSWORD_FILE" ""
+}
+
+#
+# Only deploy renders the file's path: the other actions (stop, undeploy...) must not depend on it. The server reads 1 KB at most
+# and, on a file it refuses, leaves the account creation form open.
+#
+check_root_password_file() {
+  local _file="${DEPLOYMENT_ROOT_PASSWORD_FILE:-}"
+  [ "${ACTION}" = "deploy" ] && [ -n "${_file}" ] || return 0
+  # not read by the server
+  [ "${DEPLOYMENT_SKIP_ACCOUNT_SETUP:-false}" = "true" ] || [ "${DEPLOYMENT_DEV_ENABLED:-false}" = "true" ] && return 0
+  if [ ! -f "${_file}" ] || [ ! -r "${_file}" ] || [ "$(wc -c < "${_file}")" -gt 1024 ] || ! grep -q '[^[:space:]]' "${_file}"; then
+    echo_error "DEPLOYMENT_ROOT_PASSWORD_FILE ${_file} must be a readable file holding a password, 1 KB at most"
+    exit 1
+  fi
 }
 
 #
@@ -538,6 +580,20 @@ initialize_product_settings() {
       configurable_env_var "DEPLOYMENT_CHAT_MONGODB_IMAGE" "mongo"      
 
       configurable_env_var "DEPLOYMENT_SKIP_ACCOUNT_SETUP" false
+      # A new 8.0+ instance gets a random root password unless told otherwise (an empty value is not telling). Not one that keeps
+      # or restores data: the platform never records the setup of an instance that always skipped it, and would replace the
+      # password of its root. Nor one that skips the setup.
+      [ -n "${DEPLOYMENT_ROOT_PASSWORD_RANDOM:-}" ] || unset DEPLOYMENT_ROOT_PASSWORD_RANDOM
+      if supports_root_password_bootstrap && starts_from_empty_data && [ "${DEPLOYMENT_SKIP_ACCOUNT_SETUP}" != "true" ]; then
+        configurable_env_var "DEPLOYMENT_ROOT_PASSWORD_RANDOM" true
+      else
+        configurable_env_var "DEPLOYMENT_ROOT_PASSWORD_RANDOM" false
+      fi
+      validate_value DEPLOYMENT_ROOT_PASSWORD_RANDOM '^(true|false)$' "it must be true or false"
+      configurable_env_var "DEPLOYMENT_ROOT_PASSWORD_FILE" ""
+      validate_value DEPLOYMENT_ROOT_PASSWORD_FILE '^/[A-Za-z0-9._/+-]{1,200}$' "an absolute path made of letters, digits, '.', '_', '/', '+' and '-' only"
+      restrict_root_password_options
+      check_root_password_file
       configurable_env_var "DEPLOYMENT_DEPLOYMENT_SKIP_REGISTER" false
 
       configurable_env_var "DEPLOYMENT_LABELS" ""
@@ -1578,6 +1634,11 @@ do_dump_dataset(){
   [ -d ${_dumpdir} ] && sudo rm -rf ${_dumpdir}
   mkdir -p ${_dumpdir}/exo
   cp -rf ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/* ${_dumpdir}/exo
+  # never ship a generated root password
+  if [ -e "${_dumpdir}/exo/bootstrap/root-password" ]; then
+    echo_warn "root never changed its generated password: note it, the dataset does not carry it"
+  fi
+  rm -rf "${_dumpdir:?}/exo/bootstrap"
   if ${DEPLOYMENT_CHAT_ENABLED}; then
     do_dump_chat_mongo_dataset "${_dumpdir}"
   fi
@@ -1747,6 +1808,8 @@ do_drop_data() {
   echo_info "Drops instance codec folder ..."
   rm -rf ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}/
   echo_info "Done."
+  # a generated root password belongs to the dropped data, and the server never writes over an old file
+  rm -rf "${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/bootstrap"
 }
 
 #
@@ -2559,6 +2622,7 @@ do_start() {
   if [ ! -z "${DEPLOYMENT_IFRAMELY_LINK}" ]; then
     echo_info "IFRAMELY URL  : ${DEPLOYMENT_IFRAMELY_LINK}"
   fi
+  do_display_root_password
   if ${DEPLOYMENT_DEBUG_ENABLED:-false} ; then
     if ${DEPLOYMENT_DEBUG_EXPOSE_PORT}; then
       echo_info "DEBUG : ${DEPLOYMENT_EXT_HOST}:${DEPLOYMENT_DEBUG_PORT} (exposed, no authentication)"
