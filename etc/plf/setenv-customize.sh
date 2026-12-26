@@ -206,6 +206,14 @@ fi
 # Skip account creation form
 CATALINA_OPTS="${CATALINA_OPTS} -Daccountsetup.skip=${EXO_SKIP_ACCOUNT_SETUP}"
 CATALINA_OPTS="${CATALINA_OPTS} -Dexo.accountsetup.skip=${EXO_SKIP_ACCOUNT_SETUP}"
+# Random root password at the first start
+if [ "${EXO_ROOT_PASSWORD_RANDOM:-false}" = "true" ]; then
+  CATALINA_OPTS="${CATALINA_OPTS} -Daccountsetup.root.password.random=true"
+fi
+# Root password from a file at the first start (the path only: the password never goes on the command line)
+if [ -n "${EXO_ROOT_PASSWORD_FILE:-}" ]; then
+  CATALINA_OPTS="${CATALINA_OPTS} -Daccountsetup.root.password.file=${EXO_ROOT_PASSWORD_FILE}"
+fi
 # PLF 4.1
 # Email
 [ ! -z ${EXO_DEPLOYMENT_URL} ] && CATALINA_OPTS="${CATALINA_OPTS} -Dexo.base.url=${EXO_DEPLOYMENT_URL}"
