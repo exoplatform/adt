@@ -26,31 +26,31 @@ do_get_mailpit_settings() {
 # Drops all Mailpit data used by the instance.
 #
 do_drop_mailpit_data() {
-  echo_info "Dropping mailpit data ..."
+  echo_info "Dropping Mailpit data..."
   if [ "${DEPLOYMENT_MAILPIT_ENABLED}" == "true" ]; then
-    echo_info "Drops Mailpit container ${DEPLOYMENT_MAILPIT_CONTAINER_NAME} ..."
+    echo_info "Dropping Mailpit container ${DEPLOYMENT_MAILPIT_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_MAILPIT_CONTAINER_NAME}
     echo_info "Done."
-    echo_info "Drops Mailpit docker volume ${DEPLOYMENT_MAILPIT_CONTAINER_NAME} ..."
+    echo_info "Dropping Mailpit docker volume ${DEPLOYMENT_MAILPIT_CONTAINER_NAME}..."
     delete_docker_volume ${DEPLOYMENT_MAILPIT_CONTAINER_NAME}
     echo_info "Mailpit data dropped"
   else
-    echo_info "Skip Drops Mailpit container ..."
+    echo_info "Skipping Mailpit container removal..."
   fi
 }
 
 do_create_mailpit() {
   if [ "${DEPLOYMENT_MAILPIT_ENABLED}" == "true" ]; then
-    echo_info "Creation of the Mailpit Docker volume ${DEPLOYMENT_MAILPIT_CONTAINER_NAME} ..."
+    echo_info "Creating the Mailpit Docker volume ${DEPLOYMENT_MAILPIT_CONTAINER_NAME}..."
     create_docker_volume ${DEPLOYMENT_MAILPIT_CONTAINER_NAME}
     echo_info "Mailpit Docker volume ${DEPLOYMENT_MAILPIT_CONTAINER_NAME} created"
   fi
 }
 
 do_stop_mailpit() {
-  echo_info "Stopping Mailpit ..."
+  echo_info "Stopping Mailpit..."
   if [ "${DEPLOYMENT_MAILPIT_ENABLED}" == "false" ]; then
-    echo_info "Mailpit wasn't specified, skiping its server container shutdown"
+    echo_info "Mailpit not enabled, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_MAILPIT_CONTAINER_NAME}
@@ -60,7 +60,7 @@ do_stop_mailpit() {
 do_start_mailpit() {
   echo_info "Starting Mailpit..."
   if [ "${DEPLOYMENT_MAILPIT_ENABLED}" == "false" ]; then
-    echo_info "Mailpit not specified, skiping its server container startup"
+    echo_info "Mailpit not enabled, skipping its server container startup"
     return
   fi
 
@@ -101,7 +101,7 @@ check_mailpit_availability() {
     RET=$?
     if [ $RET -ne 0 ]; then
       [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Mailpit not yet available (${count} / ${try})..."    
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e

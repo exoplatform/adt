@@ -48,7 +48,7 @@ tolower() {
 # $4 : path
 do_build_url() {
   if [ $# -lt 4 ]; then
-    echo_error "No enough parameters for function do_build_url !"
+    echo_error "Not enough parameters for function do_build_url !"
     exit 1;
   fi
 

@@ -31,7 +31,7 @@ do_get_tomcat_settings() {
 
 do_create_jmx_credentials_files() {
   # JMX settings
-  echo_info "Creating JMX configuration files ..."
+  echo_info "Creating JMX configuration files..."
   cp -f ${ETC_DIR}/jmx/jmxremote.access ${DEPLOYMENT_DIR}/conf/jmxremote.access
   evaluate_file_content ${ETC_DIR}/jmx/jmxremote.password.j2 ${DEPLOYMENT_DIR}/conf/jmxremote.password
   chmod 400 ${DEPLOYMENT_DIR}/conf/jmxremote.password
@@ -49,11 +49,11 @@ do_configure_tomcat_jmx() {
     JMX_JAR_URL="https://archive.apache.org/dist/tomcat/tomcat-${DEPLOYMENT_APPSRV_MAJOR_VERSION}/v${DEPLOYMENT_APPSRV_VERSION}/bin/extras/catalina-jmx-remote.jar"
     if [ ! -e ${DL_DIR}/${DEPLOYMENT_APPSRV_TYPE}/${DEPLOYMENT_APPSRV_VERSION}/`basename ${JMX_JAR_URL}` ]; then
       if ${ADT_OFFLINE}; then
-        echo_error "ADT is offine and the JMX remote lib isn't available locally"
+        echo_error "ADT is offline and the JMX remote lib isn't available locally"
         exit 1
       else
         mkdir -p ${DL_DIR}/${DEPLOYMENT_APPSRV_TYPE}/${DEPLOYMENT_APPSRV_VERSION}/
-        echo_info "Downloading JMX remote lib from ${JMX_JAR_URL} ..."
+        echo_info "Downloading JMX remote lib from ${JMX_JAR_URL}..."
         set +e
         curl --fail --show-error --location ${JMX_JAR_URL} > ${DL_DIR}/${DEPLOYMENT_APPSRV_TYPE}/${DEPLOYMENT_APPSRV_VERSION}/`basename ${JMX_JAR_URL}`
         if [ "$?" -ne "0" ]; then
@@ -65,7 +65,7 @@ do_configure_tomcat_jmx() {
         echo_info "Done."
       fi
     fi
-    echo_info "Validating JMX remote lib integrity ..."
+    echo_info "Validating JMX remote lib integrity..."
     set +e
     jar -tf "${DL_DIR}/${DEPLOYMENT_APPSRV_TYPE}/${DEPLOYMENT_APPSRV_VERSION}/"`basename ${JMX_JAR_URL}` > /dev/null
     if [ "$?" -ne "0" ]; then
@@ -75,7 +75,7 @@ do_configure_tomcat_jmx() {
     fi
     set -e
     echo_info "JMX remote lib integrity validated."
-    echo_info "Installing JMX remote lib ..."
+    echo_info "Installing JMX remote lib..."
     cp -f ${DL_DIR}/${DEPLOYMENT_APPSRV_TYPE}/${DEPLOYMENT_APPSRV_VERSION}/`basename ${JMX_JAR_URL}` ${DEPLOYMENT_DIR}/lib/
     echo_info "Done."
   fi
@@ -87,7 +87,7 @@ do_configure_tomcat_jmx() {
   if [ "${JMX_SERVER_PATCH}" != "UNSET" ]; then
     # Prepare the patch
     cp ${JMX_SERVER_PATCH} ${DEPLOYMENT_DIR}/conf/server-jmx.xml.patch
-    echo_info "Applying on server.xml the patch $JMX_SERVER_PATCH ..."
+    echo_info "Applying on server.xml the patch $JMX_SERVER_PATCH..."
     cp ${DEPLOYMENT_DIR}/conf/server.xml ${DEPLOYMENT_DIR}/conf/server.xml.ori-jmx
     patch -l -p0 ${DEPLOYMENT_DIR}/conf/server.xml < ${DEPLOYMENT_DIR}/conf/server-jmx.xml.patch
     cp ${DEPLOYMENT_DIR}/conf/server.xml ${DEPLOYMENT_DIR}/conf/server.xml.patched-jmx
@@ -114,7 +114,7 @@ do_configure_tomcat_email() {
     if [ "${EMAIL_GATEIN_PATCH}" != "UNSET" ]; then
       # Prepare the patch
       cp ${EMAIL_GATEIN_PATCH} ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.patch
-      echo_info "Applying on $DEPLOYMENT_GATEIN_CONF_PATH the patch $EMAIL_GATEIN_PATCH ..."
+      echo_info "Applying on $DEPLOYMENT_GATEIN_CONF_PATH the patch $EMAIL_GATEIN_PATCH..."
       cp ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH} ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.ori.email
       patch -l -p0 ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH} < ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.patch
       cp ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH} ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.patched.email
@@ -142,7 +142,7 @@ do_configure_tomcat_jod() {
     if [ "${JOD_GATEIN_PATCH}" != "UNSET" ]; then
       # Prepare the patch
       cp ${JOD_GATEIN_PATCH} ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.patch
-      echo_info "Applying on $DEPLOYMENT_GATEIN_CONF_PATH the patch $JOD_GATEIN_PATCH ..."
+      echo_info "Applying on $DEPLOYMENT_GATEIN_CONF_PATH the patch $JOD_GATEIN_PATCH..."
       cp ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH} ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.ori.jod
       patch -l -p0 ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH} < ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.patch
       cp ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH} ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.patched.jod
@@ -156,12 +156,12 @@ do_configure_tomcat_jod() {
 
 do_configure_tomcat_ldap() {
   if [ "${DEPLOYMENT_LDAP_ENABLED}" == "true" ] && [[ "${PRODUCT_VERSION%%.*}" =~ ^[2-5]$ ]]; then
-    echo_info "Start Deploying Directory ${USER_DIRECTORY} conf ..."
+    echo_info "Start Deploying Directory ${USER_DIRECTORY} conf..."
     mkdir -p ${DEPLOYMENT_DIR}/gatein/conf/portal/portal
     cp ${ETC_DIR}/gatein/portal/portal/configuration.xml ${DEPLOYMENT_DIR}/gatein/conf/portal/portal/configuration.xml
     evaluate_file_content ${ETC_DIR}/gatein/portal/portal/idm-configuration.xml.j2 ${DEPLOYMENT_DIR}/gatein/conf/portal/portal/idm-configuration.xml
     evaluate_file_content ${ETC_DIR}/gatein/portal/portal/picketlink-idm-${USER_DIRECTORY}-config.xml.j2 ${DEPLOYMENT_DIR}/gatein/conf/portal/portal/picketlink-idm-${USER_DIRECTORY}-config.xml
-    echo_info "End Deploying Directory ${USER_DIRECTORY} conf ..."
+    echo_info "End Deploying Directory ${USER_DIRECTORY} conf..."
   fi
 }
 
@@ -179,7 +179,7 @@ do_configure_tomcat_datasources() {
         if [ "${PRODUCT_NAME}" = "meeds" ]; then 
           addon="meeds-jdbc-driver-mysql:${DEPLOYMENT_MYSQL_ADDON_VERSION}"
         fi
-        echo_info "Using ${addon} addon as jdbc driver"
+        echo_info "Using ${addon} add-on as JDBC driver"
         env_var "DEPLOYMENT_ADDONS" "${DEPLOYMENT_ADDONS},${addon}"
       else 
         do_install_mysql_driver ${DEPLOYMENT_DIR}/lib/
@@ -207,7 +207,7 @@ do_configure_tomcat_datasources() {
         if [ "${PRODUCT_NAME}" = "meeds" ]; then 
           addon="meeds-jdbc-driver-postgresql:${DEPLOYMENT_POSTGRESQL_ADDON_VERSION}"
         fi
-        echo_info "Using ${addon} addon as jdbc driver"
+        echo_info "Using ${addon} add-on as JDBC driver"
         env_var "DEPLOYMENT_ADDONS" "${DEPLOYMENT_ADDONS},${addon}"
       else
         do_install_postgresql_driver ${DEPLOYMENT_DIR}/lib/
@@ -219,7 +219,7 @@ do_configure_tomcat_datasources() {
 
       if ${DEPLOYMENT_FORCE_JDBC_DRIVER_ADDON}; then
         local addon="exo-jdbc-driver-oracle:${DEPLOYMENT_ORACLE_ADDON_VERSION}"
-        echo_info "Using ${addon} addon as jdbc driver"
+        echo_info "Using ${addon} add-on as JDBC driver"
         env_var "DEPLOYMENT_ADDONS" "${DEPLOYMENT_ADDONS},${addon}"
       else
         do_install_oracle_driver ${DEPLOYMENT_DIR}/lib/
@@ -231,7 +231,7 @@ do_configure_tomcat_datasources() {
 
       if ${DEPLOYMENT_FORCE_JDBC_DRIVER_ADDON}; then
         local addon="exo-jdbc-driver-sqlserver:${DEPLOYMENT_SQLSERVER_ADDON_VERSION}"
-        echo_info "Using ${addon} addon as jdbc driver"
+        echo_info "Using ${addon} add-on as JDBC driver"
         env_var "DEPLOYMENT_ADDONS" "${DEPLOYMENT_ADDONS},${addon}"
       else
         do_install_sqlserver_driver ${DEPLOYMENT_DIR}/lib/
@@ -267,7 +267,7 @@ do_patch_tomcat_datasources() {
     if [ "${DB_GATEIN_PATCH}" != "UNSET" ]; then
       # Prepare the patch
       cp ${DB_GATEIN_PATCH} ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.patch
-      echo_info "Applying on $DEPLOYMENT_GATEIN_CONF_PATH the patch $DB_GATEIN_PATCH ..."
+      echo_info "Applying on $DEPLOYMENT_GATEIN_CONF_PATH the patch $DB_GATEIN_PATCH..."
       cp ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH} ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.ori.db
       patch -l -p0 ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH} < ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.patch
       cp ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH} ${DEPLOYMENT_DIR}/${DEPLOYMENT_GATEIN_CONF_PATH}.patched.db
@@ -309,7 +309,7 @@ do_configure_tomcat_ports() {
   if [ "${PORTS_SERVER_PATCH}" != "UNSET" ]; then
     # Prepare the patch
     cp ${PORTS_SERVER_PATCH} ${DEPLOYMENT_DIR}/conf/server-ports.xml.patch
-    echo_info "Applying on server.xml the patch $PORTS_SERVER_PATCH ..."
+    echo_info "Applying on server.xml the patch $PORTS_SERVER_PATCH..."
     cp ${DEPLOYMENT_DIR}/conf/server.xml ${DEPLOYMENT_DIR}/conf/server.xml.ori-ports
     patch -l -p0 ${DEPLOYMENT_DIR}/conf/server.xml < ${DEPLOYMENT_DIR}/conf/server-ports.xml.patch
     cp ${DEPLOYMENT_DIR}/conf/server.xml ${DEPLOYMENT_DIR}/conf/server.xml.patched-ports
@@ -328,7 +328,7 @@ do_configure_tomcat_setenv() {
 
   # Use a specific setenv.sh
   if [ "${TOMCAT_SETENV_SCRIPT}" != "UNSET" ]; then
-    echo_info "Installing custom setenv.sh script $TOMCAT_SETENV_SCRIPT ..."
+    echo_info "Installing custom setenv.sh script $TOMCAT_SETENV_SCRIPT..."
     cp ${TOMCAT_SETENV_SCRIPT} ${DEPLOYMENT_DIR}/bin/setenv.sh
     chmod 755 ${DEPLOYMENT_DIR}/bin/setenv.sh
     echo_info "Done."
@@ -336,16 +336,16 @@ do_configure_tomcat_setenv() {
 
   # PLF 4+ only
   if [ -e ${DEPLOYMENT_DIR}/bin/setenv-customize.sample.sh ]; then
-    echo_info "Creating setenv resources ..."
+    echo_info "Creating setenv resources..."
     if [ ! -f "${DEPLOYMENT_DIR}/bin/setenv-customize.sh" ]; then
-      echo_info "Installing bin/setenv-customize.sh ..."
+      echo_info "Installing bin/setenv-customize.sh..."
       cp ${ETC_DIR}/plf/setenv-customize.sh ${DEPLOYMENT_DIR}/bin/setenv-customize.sh
       echo_info "Done."
     fi
     # Path of the setenv file to use
     find_instance_file SET_ENV_FILE "${ETC_DIR}/plf" "setenv-local.sh.j2" "${SET_ENV_PRODUCT_NAME}"
     if [ "${SET_ENV_FILE}" != "UNSET" ]; then
-      echo_info "Installing bin/setenv-local.sh ..."
+      echo_info "Installing bin/setenv-local.sh..."
       evaluate_file_content ${SET_ENV_FILE} ${DEPLOYMENT_DIR}/bin/setenv-local.sh
       echo_info "Done."
     fi
@@ -355,7 +355,7 @@ do_configure_tomcat_setenv() {
 
 do_configure_gzip_compression() {
   xmlstarlet ed -L -u "/Server/Service/Connector/@compression" -v "on" ${DEPLOYMENT_DIR}/conf/server.xml || {
-    echo_error "Failend to enable GZIP compression on Tomcat Server!"
+    echo_error "Failed to enable GZIP compression on Tomcat Server!"
   }
 }
 
@@ -392,10 +392,10 @@ do_configure_logback_loggers() {
 do_configure_custom_keystore() {
   local _custKeyStoreFile=${DEPLOYMENT_DIR}/exo.jks
   if [ -z "${DEPLOYMENT_SELFSIGNEDCERTS_HOSTS:-}" ]; then
-    echo_info "Selfsigned hosts weren't specified, skiping custom keystore creation!"
+    echo_info "No self-signed hosts specified, skipping custom keystore creation"
   else
     if [ -z ${JAVA_HOME:-} ]; then
-      echo_info "JAVA_HOME isn't specified to use the suitable keytool!. Abort"
+      echo_info "JAVA_HOME isn't specified to use the suitable keytool. Abort"
     fi
     echo_info "Copying JDK cacerts keystore to custom one to be used for self-signed certificates import..."
     local _cacertsfile=$(find $JAVA_HOME -name cacerts)

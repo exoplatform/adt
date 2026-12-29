@@ -52,7 +52,7 @@ do_download_sqlserver_driver() {
 do_install_mysql_driver() {
   local _installDir=$1
   
-  echo_info "Using standard mysql jdbc driver version ${DEPLOYMENT_MYSQL_DRIVER_VERSION}"
+  echo_info "Using standard MySQL JDBC driver version ${DEPLOYMENT_MYSQL_DRIVER_VERSION}"
 
   do_download_mysql_driver
     
@@ -66,7 +66,7 @@ do_install_mysql_driver() {
 do_install_postgresql_driver() {
   local _installDir=$1
   
-  echo_info "Using standard postgresql jdbc driver version ${DEPLOYMENT_POSTGRESQL_DRIVER_VERSION}"
+  echo_info "Using standard PostgreSQL JDBC driver version ${DEPLOYMENT_POSTGRESQL_DRIVER_VERSION}"
 
   do_download_postgresql_driver
 
@@ -79,7 +79,7 @@ do_install_postgresql_driver() {
 do_install_oracle_driver() {
   local _installDir=$1
   
-  echo_info "Using standard oracle jdbc driver version ${DEPLOYMENT_ORACLE_DRIVER_VERSION}"
+  echo_info "Using standard Oracle JDBC driver version ${DEPLOYMENT_ORACLE_DRIVER_VERSION}"
 
   do_download_oracle_driver
 
@@ -93,7 +93,7 @@ do_install_oracle_driver() {
 do_install_sqlserver_driver() {
   local _installDir=$1
   
-  echo_info "Using standard sqlserver jdbc driver version ${DEPLOYMENT_SQLSERVER_DRIVER_VERSION}"
+  echo_info "Using standard SQL Server JDBC driver version ${DEPLOYMENT_SQLSERVER_DRIVER_VERSION}"
 
   do_download_sqlserver_driver
 
@@ -112,11 +112,11 @@ do_install_addons_manager() {
     ADDONS_MANAGER_ZIP_URL="https://repository.exoplatform.org/public/org/exoplatform/platform/addons-manager/${DEPLOYMENT_ADDONS_MANAGER_VERSION}/addons-manager-${DEPLOYMENT_ADDONS_MANAGER_VERSION}.zip"
     if [ ! -e ${DL_DIR}/addons-manager/${DEPLOYMENT_ADDONS_MANAGER_VERSION}/`basename ${ADDONS_MANAGER_ZIP_URL}` ]; then
       if ${ADT_OFFLINE}; then
-        echo_error "ADT is offine and the Add-ons Manager isn't available locally"
+        echo_error "ADT is offline and the Add-ons Manager isn't available locally"
         exit 1
       else
         mkdir -p ${DL_DIR}/addons-manager/${DEPLOYMENT_ADDONS_MANAGER_VERSION}/
-        echo_info "Downloading Add-ons Manager from ${ADDONS_MANAGER_ZIP_URL} ..."
+        echo_info "Downloading Add-ons Manager from ${ADDONS_MANAGER_ZIP_URL}..."
         set +e
         curl --fail --show-error --location ${ADDONS_MANAGER_ZIP_URL} > ${DL_DIR}/addons-manager/${DEPLOYMENT_ADDONS_MANAGER_VERSION}/`basename ${ADDONS_MANAGER_ZIP_URL}`
         if [ "$?" -ne "0" ]; then
@@ -128,7 +128,7 @@ do_install_addons_manager() {
         echo_info "Done."
       fi
     fi
-    echo_info "Validating Add-ons Manager integrity ..."
+    echo_info "Validating Add-ons Manager integrity..."
     set +e
     zip -T "${DL_DIR}/addons-manager/${DEPLOYMENT_ADDONS_MANAGER_VERSION}/"`basename ${ADDONS_MANAGER_ZIP_URL}`
     if [ "$?" -ne "0" ]; then
@@ -138,7 +138,7 @@ do_install_addons_manager() {
     fi
     set -e
     echo_info "Add-ons Manager integrity validated."
-    echo_info "Installing Add-ons Manager ..."
+    echo_info "Installing Add-ons Manager..."
     unzip -o -q "${DL_DIR}/addons-manager/${DEPLOYMENT_ADDONS_MANAGER_VERSION}/"`basename ${ADDONS_MANAGER_ZIP_URL}` -d ${DEPLOYMENT_DIR}
     echo_info "Done."
   fi
@@ -150,7 +150,7 @@ do_install_addons_manager() {
 do_install_extensions() {
   # Install optional extension
   if [ -f "${DEPLOYMENT_DIR}/extension.sh" ]; then
-    echo_info "Installing PLF extensions ..."
+    echo_info "Installing PLF extensions..."
     _extensions=$(echo $DEPLOYMENT_EXTENSIONS | tr "," "\n")
     for _extension in $_extensions; do
       ${DEPLOYMENT_DIR}/extension.sh --install ${_extension}
@@ -215,7 +215,7 @@ do_install_addons() {
   if [ -n "${_addons_manager_script}" -a -f "${_addons_manager_script}" ]; then
     # Let's list them first (this will trigger an update of the installed version of the addons-manager if required)
     ${_addons_manager_script} list ${_addons_manager_option_catalog:-} --snapshots --unstable
-    echo_info "Installing PLF add-ons ..."
+    echo_info "Installing PLF add-ons..."
     # Let's install them from $DEPLOYMENT_ADDONS env var
     _addons=$(echo $DEPLOYMENT_ADDONS | tr "," "\n")
     for _addon in $_addons; do
@@ -262,7 +262,7 @@ do_install_patches() {
   if [ -n "${_addons_manager_script}" -a -f "${_addons_manager_script}" ]; then
     # Let's list them first (this will trigger an update of the installed version of the addons-manager if required)
     ${_addons_manager_script} list ${_addons_manager_patches_catalog:-}
-    echo_info "Installing PLF Patches ..."
+    echo_info "Installing PLF patches..."
     # Let's install them from $DEPLOYMENT_PATCHES env var
     _addons=$(echo $DEPLOYMENT_PATCHES | tr "," "\n")
     for _addon in $_addons; do
@@ -280,7 +280,7 @@ do_remove_addons() {
     _addons_manager_script=${DEPLOYMENT_DIR}/addon
   fi
   if [ -n "${_addons_manager_script}" -a -f "${_addons_manager_script}" ]; then
-    echo_info "Uninstalling PLF Addons ..."
+    echo_info "Uninstalling PLF add-ons..."
     # Let's install them from $DEPLOYMENT_ADDONS_TOREMOVE env var
     _addons=$(echo $DEPLOYMENT_ADDONS_TOREMOVE | tr "," "\n")
     for _addon in $_addons; do

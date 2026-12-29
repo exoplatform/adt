@@ -67,7 +67,7 @@ do_extract_metadata_versions() {
 
 do_curl() {
   if [ $# -lt 4 ]; then
-    echo_error "No enough parameters for function do_curl !"
+    echo_error "Not enough parameters for function do_curl !"
     exit 1;
   fi
 
@@ -83,7 +83,7 @@ do_curl() {
   local _description="$1";
   shift;
 
-  echo_info "Downloading $_description from $_url ..."
+  echo_info "Downloading $_description from $_url..."
   set +e
   curl ${_curlOptions} "$_url" > ${_filePath}
   if [ "$?" -ne "0" ]; then
@@ -105,7 +105,7 @@ do_curl() {
 #
 do_download_maven_artifact() {
   if [ $# -lt 10 ]; then
-    echo_error "No enough parameters for function do_download_maven_artifact !"
+    echo_error "Not enough parameters for function do_download_maven_artifact !"
     exit 1;
   fi
 
@@ -317,7 +317,7 @@ do_download_maven_artifact() {
   #
   # Validate download integrity
   #
-  echo_info "Validating download integrity ..."
+  echo_info "Validating download integrity..."
   # Read the SHA1 from Maven
   read -r mavenSha1 < ${_sha1File} || true
   echo "$mavenSha1  $_artifactFile" > ${_sha1File}.tmp
@@ -337,7 +337,7 @@ do_download_maven_artifact() {
   #
   # Validate archive integrity
   #
-  echo_info "Validating archive integrity ..."
+  echo_info "Validating archive integrity..."
   set +e
   case "$_artifactPackaging" in
     zip)
@@ -366,7 +366,7 @@ do_download_maven_artifact() {
   # Create an info file with all details about the artifact
   #
   local _artifactInfo="$_downloadDirectory/$_fileBaseName-$_artifactTimestamp.info"
-  echo_info "Creating archive descriptor ..."
+  echo_info "Creating archive descriptor..."
   # NAME="value" with the value escaped: it is sourced by do_load_artifact_descriptor
   {
     printf '%s_VERSION="%s"\n'                "${_prefix}" "$(dq_escape "${_artifactVersion}")"
@@ -397,7 +397,7 @@ do_download_maven_artifact() {
 
 do_load_artifact_descriptor() {
   if [ $# -lt 3 ]; then
-    echo_error "No enough parameters for function do_load_artifact_descriptor !"
+    echo_error "Not enough parameters for function do_load_artifact_descriptor !"
     exit 1;
   fi
   local _downloadDirectory="$1";
@@ -414,7 +414,7 @@ do_load_artifact_descriptor() {
 #
 do_http_download_with_sha1() {
   if [ $# -lt 5 ]; then
-    echo_error "No enough parameters for function do_http_download_with_sha1 !"
+    echo_error "Not enough parameters for function do_http_download_with_sha1 !"
     exit 1;
   fi
 
@@ -465,7 +465,7 @@ do_http_download_with_sha1() {
   #
   # Validate download integrity
   #
-  echo_info "Validating download integrity ..."
+  echo_info "Validating download integrity..."
   set +e
   cd `dirname ${_localPath}`
   shasum -c ${_sha1File}
@@ -482,7 +482,7 @@ do_http_download_with_sha1() {
   #
   # Validate archive integrity
   #
-  echo_info "Validating archive integrity ..."
+  echo_info "Validating archive integrity..."
   set +e
   zip -T ${_localPath}
   if [ "$?" -ne "0" ]; then

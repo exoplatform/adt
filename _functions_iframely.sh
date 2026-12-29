@@ -26,21 +26,21 @@ do_get_iframely_settings() {
 # Drops all iframely data used by the instance.
 #
 do_drop_iframely_data() {
-  echo_info "Dropping iframely data ..."
+  echo_info "Dropping Iframely data..."
   if [ "${DEPLOYMENT_IFRAMELY_ENABLED}" == "true" ] ; then
-    echo_info "Drops Iframely container ${DEPLOYMENT_IFRAMELY_CONTAINER_NAME} ..."
+    echo_info "Dropping Iframely container ${DEPLOYMENT_IFRAMELY_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_IFRAMELY_CONTAINER_NAME}
     echo_info "Done."
     echo_info "Iframely data dropped"
   else
-    echo_info "Skip Drops Iframely container ..."
+    echo_info "Skipping Iframely container removal..."
   fi
 }
 
 do_stop_iframely() {
-  echo_info "Stopping Iframely ..."
+  echo_info "Stopping Iframely..."
   if [ "${DEPLOYMENT_IFRAMELY_ENABLED}" == "false" ] ; then
-    echo_info "Iframely wasn't specified, skiping its server container shutdown"
+    echo_info "Iframely not enabled, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_IFRAMELY_CONTAINER_NAME}
@@ -55,7 +55,7 @@ do_stop_iframely() {
 do_start_iframely() {
   echo_info "Starting Iframely..."
   if [ "${DEPLOYMENT_IFRAMELY_ENABLED}" == "false" ]; then
-    echo_info "Iframely not specified, skiping its server container startup"
+    echo_info "Iframely not enabled, skipping its server container startup"
     return
   fi
 
@@ -92,17 +92,17 @@ check_iframely_availability() {
     wget -qO- http://localhost:${DEPLOYMENT_IFRAMELY_PORT}  > /dev/null
     RET=$?
     if [ $RET -ne 0 ]; then
-      [ $(( ${count} % 10 )) -eq 0 ] && echo_info "iframely not yet available (${count} / ${try})..."
-      echo -n "."
+      [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Iframely not yet available (${count} / ${try})..."
+      echo_dot
       sleep $wait_time
     fi
     set -e
   done
   if [ $count -eq $try ]; then
-    echo_error "Ldap ${DEPLOYMENT_IFRAMELY_CONTAINER_NAME} not available after $(( ${count} * ${wait_time}))s"
+    echo_error "Iframely ${DEPLOYMENT_IFRAMELY_CONTAINER_NAME} not available after $(( ${count} * ${wait_time}))s"
     exit 1
   fi
-  echo_info "Ldap ${DEPLOYMENT_IFRAMELY_CONTAINER_NAME} up and available"
+  echo_info "Iframely ${DEPLOYMENT_IFRAMELY_CONTAINER_NAME} up and available"
 }
 
 # #############################################################################

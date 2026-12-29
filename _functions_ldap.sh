@@ -26,27 +26,27 @@ do_get_ldap_settings() {
 # Drops all Ldap data used by the instance.
 #
 do_drop_ldap_data() {
-  echo_info "Dropping ldap data ..."
+  echo_info "Dropping LDAP data..."
   if [ "${DEPLOYMENT_LDAP_ENABLED}" == "true" ] && [ "${USER_DIRECTORY}" == "LDAP" ]; then
-    echo_info "Drops Ldap container ${DEPLOYMENT_LDAP_CONTAINER_NAME} ..."
+    echo_info "Dropping LDAP container ${DEPLOYMENT_LDAP_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_LDAP_CONTAINER_NAME}
     delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_slapd_data
     delete_docker_volume ${DEPLOYMENT_LDAP_CONTAINER_NAME}_slapd_conf
     echo_info "Done."
-    echo_info "Ldap data dropped"
+    echo_info "LDAP data dropped"
   else
-    echo_info "Skip Drops Ldap container ..."
+    echo_info "Skipping LDAP container removal..."
   fi
 }
 
 do_stop_ldap() {
-  echo_info "Stopping Ldap ..."
+  echo_info "Stopping LDAP..."
   if [ "${DEPLOYMENT_LDAP_ENABLED}" == "false" ] || [ "${USER_DIRECTORY}" != "LDAP" ]; then
-    echo_info "Ldap wasn't specified, skiping its server container shutdown"
+    echo_info "LDAP not enabled, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_LDAP_CONTAINER_NAME}
-  echo_info "Ldap container ${DEPLOYMENT_LDAP_CONTAINER_NAME} stopped."
+  echo_info "LDAP container ${DEPLOYMENT_LDAP_CONTAINER_NAME} stopped."
 }
 
 do_create_ldap() {
@@ -55,13 +55,13 @@ do_create_ldap() {
 }
 
 do_start_ldap() {
-  echo_info "Starting Ldap..."
+  echo_info "Starting LDAP..."
   if [ "${DEPLOYMENT_LDAP_ENABLED}" == "false" ] || [ "${USER_DIRECTORY}" != "LDAP" ]; then
-    echo_info "Ldap not specified, skiping its server container startup"
+    echo_info "LDAP not enabled, skipping its server container startup"
     return
   fi
 
-  echo_info "Starting Ldap container ${DEPLOYMENT_LDAP_CONTAINER_NAME} based on image ${DEPLOYMENT_LDAP_IMAGE}:${DEPLOYMENT_LDAP_IMAGE_VERSION}"
+  echo_info "Starting LDAP container ${DEPLOYMENT_LDAP_CONTAINER_NAME} based on image ${DEPLOYMENT_LDAP_IMAGE}:${DEPLOYMENT_LDAP_IMAGE_VERSION}"
 
   # Ensure there is no container with the same name
   delete_docker_container ${DEPLOYMENT_LDAP_CONTAINER_NAME}
@@ -70,7 +70,7 @@ do_start_ldap() {
   local ldap_root_password_hash
   ldap_root_password_hash=$(printf '%s' "${USER_DIRECTORY_ADMIN_PASSWORD}" | ${DOCKER_CMD} run --rm -i ${DEPLOYMENT_LDAP_IMAGE}:${DEPLOYMENT_LDAP_IMAGE_VERSION} run -- openldap-ctl password hash --stdin | tail -1)
   if [ -z "${ldap_root_password_hash}" ]; then
-    echo_error "Cannot hash the Ldap admin password"
+    echo_error "Cannot hash the LDAP admin password"
     exit 1
   fi
 
@@ -91,7 +91,7 @@ do_start_ldap() {
 }
 
 check_ldap_availability() {
-  echo_info "Waiting for Ldap availability on port ${DEPLOYMENT_LDAP_PORT}"
+  echo_info "Waiting for LDAP availability on port ${DEPLOYMENT_LDAP_PORT}"
   local count=0
   local try=600
   local wait_time=1
@@ -103,7 +103,7 @@ check_ldap_availability() {
 
     # No point to wait if the container exited (bad config, unreadable LDIF ...): show why
     if [ "$(${DOCKER_CMD} inspect -f '{{.State.Running}}' ${DEPLOYMENT_LDAP_CONTAINER_NAME} 2>/dev/null)" == "false" ]; then
-      echo_error "Ldap container ${DEPLOYMENT_LDAP_CONTAINER_NAME} exited, last log lines:"
+      echo_error "LDAP container ${DEPLOYMENT_LDAP_CONTAINER_NAME} exited, last log lines:"
       ${DOCKER_CMD} logs --tail 20 ${DEPLOYMENT_LDAP_CONTAINER_NAME} 2>&1
       exit 1
     fi
@@ -111,17 +111,17 @@ check_ldap_availability() {
     curl -s -q --max-time ${wait_time} ldap://localhost:${DEPLOYMENT_LDAP_PORT}  > /dev/null
     RET=$?
     if [ $RET -ne 0 ]; then
-      [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Ldap not yet available (${count} / ${try})..."    
-      echo -n "."
+      [ $(( ${count} % 10 )) -eq 0 ] && echo_info "LDAP not yet available (${count} / ${try})..."    
+      echo_dot
       sleep $wait_time
     fi
     set -e
   done
   if [ $count -eq $try ]; then
-    echo_error "Ldap ${DEPLOYMENT_LDAP_CONTAINER_NAME} not available after $(( ${count} * ${wait_time}))s"
+    echo_error "LDAP ${DEPLOYMENT_LDAP_CONTAINER_NAME} not available after $(( ${count} * ${wait_time}))s"
     exit 1
   fi
-  echo_info "Ldap ${DEPLOYMENT_LDAP_CONTAINER_NAME} up and available"
+  echo_info "LDAP ${DEPLOYMENT_LDAP_CONTAINER_NAME} up and available"
 }
 
 # #############################################################################

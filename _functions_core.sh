@@ -114,48 +114,69 @@ else
   ADT_C_RESET='\033[0m'
 fi
 
+# One dot per attempt of a wait loop. The next message ends the line of dots.
+echo_dot() {
+  echo -n "."
+  ADT_DOTS=true
+}
+
+adt_end_dots() {
+  if [ -n "${ADT_DOTS:-}" ]; then
+    echo
+    ADT_DOTS=''
+  fi
+}
+
+# The messages are passed as "$*": unquoted, their spaces were collapsed and a "*" listed files.
+
 # Display DEBUG message
 echo_debug() {
   set +u
-  ${ADT_DEBUG} && echo -e "${ADT_C_DEBUG}[DEBUG]${ADT_C_RESET} " $@
+  ${ADT_DEBUG} && adt_end_dots && echo -e "${ADT_C_DEBUG}[DEBUG]${ADT_C_RESET} " "$*"
   set -u
 }
 
 # Display DEBUG message without trailing newline character
 echo_n_debug() {
   set +u
-  ${ADT_DEBUG} && echo -n -e "${ADT_C_DEBUG}[DEBUG]${ADT_C_RESET} " $@
+  ${ADT_DEBUG} && adt_end_dots && echo -n -e "${ADT_C_DEBUG}[DEBUG]${ADT_C_RESET} " "$*"
   set -u
 }
 
 # Display INFO message
 echo_info() {
-  echo -e "${ADT_C_INFO}[INFO]${ADT_C_RESET} " $@
+  adt_end_dots
+  echo -e "${ADT_C_INFO}[INFO]${ADT_C_RESET} " "$*"
 }
 
 # Display INFO message without trailing newline character
 echo_n_info() {
-  echo -n -e "${ADT_C_INFO}[INFO]${ADT_C_RESET} " $@
+  adt_end_dots
+  echo -n -e "${ADT_C_INFO}[INFO]${ADT_C_RESET} " "$*"
 }
 
 # Display WARN message
 echo_warn() {
-  echo -e "${ADT_C_WARN}[WARN]${ADT_C_RESET} " $@
+  adt_end_dots
+  echo -e "${ADT_C_WARN}[WARN]${ADT_C_RESET} " "$*"
 }
 
 # Display WARN message without trailing newline character
 echo_n_warn() {
-  echo -n -e "${ADT_C_WARN}[WARN]${ADT_C_RESET} " $@
+  adt_end_dots
+  echo -n -e "${ADT_C_WARN}[WARN]${ADT_C_RESET} " "$*"
 }
 
 # Display ERROR message
 echo_error() {
-  echo -e "${ADT_C_ERROR}[ERROR]${ADT_C_RESET}" $@
+  adt_end_dots
+  echo -e "${ADT_C_ERROR}[ERROR]${ADT_C_RESET}" "$*"
 }
 
 # Display ERROR message without trailing newline character
 echo_n_error() {
-  echo -n -e "${ADT_C_ERROR}[ERROR]${ADT_C_RESET}" $@
+  adt_end_dots
+  echo -n -e "${ADT_C_ERROR}[ERROR]${ADT_C_RESET}" "$*"
 }
 
 # Configurable env vars. These variables can be loaded

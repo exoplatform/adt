@@ -27,9 +27,9 @@ do_get_ai_settings() {
 # Drops all ai data used by the instance.
 #
 do_drop_ai_data() {
-  echo_info "Dropping Ai-Ollama data ..."
+  echo_info "Dropping Ai-Ollama data..."
   if [ "${DEPLOYMENT_AI_ENABLED}" == "true" ] ; then
-    echo_info "Drops Ai-Ollama container ${DEPLOYMENT_AI_CONTAINER_NAME} ..."
+    echo_info "Dropping Ai-Ollama container ${DEPLOYMENT_AI_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_AI_CONTAINER_NAME}
     
     #echo_info "Drops Ai-Ollama docker volume ${DEPLOYMENT_AI_CONTAINER_NAME}_logs ..."
@@ -39,14 +39,14 @@ do_drop_ai_data() {
     echo_info "Done."
     echo_info "Ai-Ollama data dropped"
   else
-    echo_info "Skip Drops Ai-Ollama container ..."
+    echo_info "Skipping Ai-Ollama container removal..."
   fi
 }
 
 do_stop_ai() {
-  echo_info "Stopping Ai-Ollama ..."
+  echo_info "Stopping Ai-Ollama..."
   if [ "${DEPLOYMENT_AI_ENABLED}" == "false" ]; then
-    echo_info "Ai-Ollama wasn't specified, skiping its containers shutdown"
+    echo_info "Ai-Ollama not enabled, skipping its containers shutdown"
     return
   fi
   
@@ -62,7 +62,7 @@ do_stop_ai() {
 do_start_ai() {
   echo_info "Starting Ai-Ollama..."
   if [ "${DEPLOYMENT_AI_ENABLED}" == "false" ]; then
-    echo_info "Ai-Ollama not specified, skiping its containers startup"
+    echo_info "Ai-Ollama not enabled, skipping its containers startup"
     return
   fi
   
@@ -96,7 +96,7 @@ do_start_ai() {
 }
   
 check_ai_availability() {
-  echo_info "Waiting for ai availability on port ${DEPLOYMENT_AI_PORT}"
+  echo_info "Waiting for Ai-Ollama availability on port ${DEPLOYMENT_AI_PORT}"
   local count=0
   local try=600
   local wait_time=1
@@ -111,7 +111,7 @@ check_ai_availability() {
 
     if [ $RET -ne 0 ]; then
       [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Ai-Ollama not yet available (${count} / ${try})..."    
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e
@@ -134,7 +134,7 @@ check_ai_availability() {
 # the flag so it rebuilds cleanly on next start. Glossary is skipped: it has
 # no rebuild path, so wiping it would be permanent data loss.
 do_restore_ai_rag_data() {
-  echo_info "Checking AI RAG dataset restore prerequisites ..."
+  echo_info "Checking AI RAG dataset restore prerequisites..."
 
   case ${DEPLOYMENT_DB_TYPE} in
     MYSQL|DOCKER_MYSQL|DOCKER_MARIADB)
@@ -162,7 +162,7 @@ do_restore_ai_rag_data() {
   fi
   echo_info "Active AI embedding model nameId: ${_embeddingModelNameId}"
 
-  echo_info "Clearing AI user-content indexing bookkeeping for nameId ${_embeddingModelNameId} ..."
+  echo_info "Clearing AI user-content indexing bookkeeping for nameId ${_embeddingModelNameId}..."
   local _aiSql="${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/_restore/airag.sql"
   mkdir -p "$(dirname ${_aiSql})"
   cat >${_aiSql} <<EOF
@@ -181,7 +181,7 @@ EOF
     do_stop_database
   fi
 
-  echo_info "Dropping polluted AI user-content RAG index (leaving the glossary index untouched, it has no rebuild path) ..."
+  echo_info "Dropping polluted AI user-content RAG index (leaving the glossary index untouched, it has no rebuild path)..."
   do_start_es
   local _index="ai_user_content_v1_0_${_embeddingModelNameId}"
   local _httpCode=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${DEPLOYMENT_ES_HTTP_PORT}/${_index}")

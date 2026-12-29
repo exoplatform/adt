@@ -202,7 +202,7 @@ case "${ACTION}" in
       # The vhost proxies to adt-web: it must be built, configured and answering before Apache is reloaded
       do_deploy_web
       if [ -e /usr/sbin/service -a -e /etc/init.d/apache2 ]; then
-        echo_info "Reloading Apache server ..."
+        echo_info "Reloading Apache server..."
         sudo /usr/sbin/service apache2 reload
         echo_info "Done."
       else

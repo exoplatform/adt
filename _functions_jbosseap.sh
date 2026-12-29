@@ -31,7 +31,7 @@ do_get_jboss_settings() {
 
 do_configure_jbosseap_jmx() {
   # JMX settings
-  echo_info "Creating JMX configuration files ..."
+  echo_info "Creating JMX configuration files..."
   cp -f ${ETC_DIR}/jmx/jmxremote.access ${DEPLOYMENT_DIR}/standalone/configuration/jmxremote.access
   evaluate_file_content ${ETC_DIR}/jmx/jmxremote.password.j2 ${DEPLOYMENT_DIR}/standalone/configuration/jmxremote.password
   chmod 400 ${DEPLOYMENT_DIR}/standalone/configuration/jmxremote.password
@@ -111,7 +111,7 @@ do_configure_jbosseap_ports() {
   if [ "${PORTS_SERVER_PATCH}" != "UNSET" ]; then
     # Prepare the patch
     cp ${PORTS_SERVER_PATCH} ${DEPLOYMENT_DIR}/standalone/configuration/standalone-ports.xml.patch
-    echo_info "Applying on standalone-exo.xml the patch $PORTS_SERVER_PATCH ..."
+    echo_info "Applying on standalone-exo.xml the patch $PORTS_SERVER_PATCH..."
     cp ${DEPLOYMENT_DIR}/standalone/configuration/standalone-exo.xml ${DEPLOYMENT_DIR}/standalone/configuration/standalone-exo.xml.ori-ports
     patch -l -p0 ${DEPLOYMENT_DIR}/standalone/configuration/standalone-exo.xml < ${DEPLOYMENT_DIR}/standalone/configuration/standalone-ports.xml.patch
     cp ${DEPLOYMENT_DIR}/standalone/configuration/standalone-exo.xml ${DEPLOYMENT_DIR}/standalone/configuration/standalone-exo.xml.patched-ports
@@ -133,16 +133,16 @@ do_configure_jbosseap_ports() {
 do_configure_jbosseap_standalone() {
   # PLF 4+ only
   if [ -e ${DEPLOYMENT_DIR}/bin/standalone-customize.sample.conf ]; then
-    echo_info "Creating standalone configuration ..."
+    echo_info "Creating standalone configuration..."
     if [ ! -f "${DEPLOYMENT_DIR}/bin/standalone-customize.conf" ]; then
-      echo_info "Installing bin/standalone-customize.conf ..."
+      echo_info "Installing bin/standalone-customize.conf..."
       cp ${ETC_DIR}/plf/standalone-customize.conf ${DEPLOYMENT_DIR}/bin/standalone-customize.conf
       echo_info "Done."
     fi
     # Path of the standalone file to use
     find_instance_file STANDALONE_FILE "${ETC_DIR}/plf" "standalone-local.conf.j2" "${STANDALONE_PRODUCT_NAME}"
     if [ "${STANDALONE_FILE}" != "UNSET" ]; then
-      echo_info "Installing bin/standalone-local.conf ..."
+      echo_info "Installing bin/standalone-local.conf..."
       evaluate_file_content ${STANDALONE_FILE} ${DEPLOYMENT_DIR}/bin/standalone-local.conf
       echo_info "Done."
     fi

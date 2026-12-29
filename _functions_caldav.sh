@@ -32,23 +32,23 @@ do_get_caldav_settings() {
 # Drops all CalDAV data used by the instance.
 #
 do_drop_caldav_data() {
-  echo_info "Dropping CalDAV data ..."
+  echo_info "Dropping CalDAV data..."
   if [ "${DEPLOYMENT_CALDAV_ENABLED}" == "true" ]; then
-    echo_info "Drops CalDAV container ${DEPLOYMENT_CALDAV_CONTAINER_NAME} ..."
+    echo_info "Dropping CalDAV container ${DEPLOYMENT_CALDAV_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_CALDAV_CONTAINER_NAME}
     echo_info "Done."
-    echo_info "Drops CalDAV docker volumes ..."
+    echo_info "Dropping CalDAV docker volumes..."
     delete_docker_volume ${DEPLOYMENT_CALDAV_CONFIG_VOLUME}
     delete_docker_volume ${DEPLOYMENT_CALDAV_SPECIFIC_VOLUME}
     echo_info "CalDAV data dropped"
   else
-    echo_info "Skip Drops CalDAV container ..."
+    echo_info "Skipping CalDAV container removal..."
   fi
 }
 
 do_create_caldav() {
   if [ "${DEPLOYMENT_CALDAV_ENABLED}" == "true" ]; then
-    echo_info "Creation of the CalDAV Docker volumes ..."
+    echo_info "Creating the CalDAV Docker volumes..."
     create_docker_volume ${DEPLOYMENT_CALDAV_CONFIG_VOLUME}
     create_docker_volume ${DEPLOYMENT_CALDAV_SPECIFIC_VOLUME}
     echo_info "CalDAV Docker volumes created"
@@ -56,9 +56,9 @@ do_create_caldav() {
 }
 
 do_stop_caldav() {
-  echo_info "Stopping CalDAV ..."
+  echo_info "Stopping CalDAV..."
   if [ "${DEPLOYMENT_CALDAV_ENABLED}" == "false" ]; then
-    echo_info "CalDAV wasn't specified, skiping its server container shutdown"
+    echo_info "CalDAV not enabled, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_CALDAV_CONTAINER_NAME}
@@ -68,7 +68,7 @@ do_stop_caldav() {
 do_start_caldav() {
   echo_info "Starting CalDAV..."
   if [ "${DEPLOYMENT_CALDAV_ENABLED}" == "false" ]; then
-    echo_info "CalDAV not specified, skiping its server container startup"
+    echo_info "CalDAV not enabled, skipping its server container startup"
     return
   fi
 
@@ -109,7 +109,7 @@ check_caldav_availability() {
     RET=$?
     if [ $RET -ne 0 ]; then
       [ $(( ${count} % 10 )) -eq 0 ] && echo_info "CalDAV not yet available (${count} / ${try})..."
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e

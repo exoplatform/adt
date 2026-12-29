@@ -30,21 +30,21 @@ do_get_cloudbeaver_settings() {
 # Drops all Cloudbeaver data used by the instance.
 #
 do_drop_cloudbeaver_data() {
-  echo_info "Dropping Cloudbeaver data ..."
+  echo_info "Dropping Cloudbeaver data..."
   if [ "${DEPLOYMENT_CLOUDBEAVER_ENABLED}" == "true" ]; then
-    echo_info "Drops Cloudbeaver container ${DEPLOYMENT_CLOUDBEAVER_CONTAINER_NAME} ..."
+    echo_info "Dropping Cloudbeaver container ${DEPLOYMENT_CLOUDBEAVER_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_CLOUDBEAVER_CONTAINER_NAME}
     echo_info "Done."
     echo_info "Cloudbeaver data dropped"
   else
-    echo_info "Skip Drops Cloudbeaver container ..."
+    echo_info "Skipping Cloudbeaver container removal..."
   fi
 }
 
 do_stop_cloudbeaver() {
-  echo_info "Stopping Cloudbeaver ..."
+  echo_info "Stopping Cloudbeaver..."
   if [ "${DEPLOYMENT_CLOUDBEAVER_ENABLED}" == "false" ]; then
-    echo_info "Cloudbeaver wasn't specified, skiping its server container shutdown"
+    echo_info "Cloudbeaver not enabled, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_CLOUDBEAVER_CONTAINER_NAME}
@@ -54,7 +54,7 @@ do_stop_cloudbeaver() {
 do_start_cloudbeaver() {
   echo_info "Starting Cloudbeaver..."
   if [ "${DEPLOYMENT_CLOUDBEAVER_ENABLED}" == "false" ]; then
-    echo_info "Cloudbeaver not specified, skiping its server container startup"
+    echo_info "Cloudbeaver not enabled, skipping its server container startup"
     return
   fi
 
@@ -119,7 +119,7 @@ check_cloudbeaver_availability() {
     RET=$?
     if [ $RET -ne 0 ]; then
       [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Cloudbeaver not yet available (${count} / ${try})..."    
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e

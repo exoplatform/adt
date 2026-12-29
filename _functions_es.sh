@@ -24,39 +24,39 @@ do_get_es_settings() {
 # Drops all Elasticsearch datas used by the instance.
 #
 do_drop_es_data() {
-  echo_info "Dropping es data ..."
+  echo_info "Dropping ES data..."
   if ${DEPLOYMENT_ES_ENABLED}; then
     if ${DEPLOYMENT_ES_EMBEDDED}; then
       local path="${DEPLOYMENT_DIR}/${DEPLOYMENT_ES_PATH_DATA}"
-      echo_info "Drops ES embedded instance datas in ${path} ..."
+      echo_info "Dropping ES embedded instance data in ${path}..."
       rm -rf ${path}
       echo_info "Done."
     else
-      echo_info "Drops ES container ${DEPLOYMENT_ES_CONTAINER_NAME} ..."
+      echo_info "Dropping ES container ${DEPLOYMENT_ES_CONTAINER_NAME}..."
       delete_docker_container ${DEPLOYMENT_ES_CONTAINER_NAME}
-      echo_info "Drops ES docker volume ${DEPLOYMENT_ES_CONTAINER_NAME} ..."
+      echo_info "Dropping ES docker volume ${DEPLOYMENT_ES_CONTAINER_NAME}..."
       delete_docker_volume ${DEPLOYMENT_ES_CONTAINER_NAME}
       echo_info "Done."
     fi
     echo_info "ES data dropped"
   else
-    echo_info "Es deployment disabled, no data to drop"
+    echo_info "ES deployment disabled, no data to drop"
   fi
 }
 
 do_create_es() {
   if ! ${DEPLOYMENT_ES_EMBEDDED}; then
-    echo_info "Creation of the ES Docker volume ${DEPLOYMENT_ES_CONTAINER_NAME} ..."
+    echo_info "Creating the ES Docker volume ${DEPLOYMENT_ES_CONTAINER_NAME}..."
     create_docker_volume ${DEPLOYMENT_ES_CONTAINER_NAME}
     echo_info "ES Docker volume ${DEPLOYMENT_ES_CONTAINER_NAME} created"
   fi
 }
 
 do_stop_es() {
-  echo_info "Stopping Elasticsearch ..."
+  echo_info "Stopping Elasticsearch..."
 
   if ${DEPLOYMENT_ES_EMBEDDED}; then
-    echo_info "ES embedded mode, standalone es stop skipped"
+    echo_info "ES embedded mode, standalone ES stop skipped"
     return
   fi
 
@@ -68,7 +68,7 @@ do_stop_es() {
 do_start_es() {
   echo_info "Starting Elasticsearch..."
   if ${DEPLOYMENT_ES_EMBEDDED}; then
-    echo_info "ES embedded mode, standalone es startup skipped"
+    echo_info "ES embedded mode, standalone ES startup skipped"
     return
   else
     if ${DEPLOYMENT_ES_EMBEDDED_MIGRATION_ENABLED:-false}; then 
@@ -79,7 +79,7 @@ do_start_es() {
     fi  
   fi
 
-  echo_info "Starting elasticsearch container ${DEPLOYMENT_ES_CONTAINER_NAME} based on image ${DEPLOYMENT_ES_IMAGE}:${DEPLOYMENT_ES_IMAGE_VERSION}"
+  echo_info "Starting Elasticsearch container ${DEPLOYMENT_ES_CONTAINER_NAME} based on image ${DEPLOYMENT_ES_IMAGE}:${DEPLOYMENT_ES_IMAGE_VERSION}"
 
   # Ensure there is no container with the same name
   delete_docker_container ${DEPLOYMENT_ES_CONTAINER_NAME}
@@ -105,7 +105,7 @@ do_start_es() {
 
 check_es_availability() {
   local ES_PORT=${1:-${DEPLOYMENT_ES_HTTP_PORT}}
-  echo_info "Waiting for elasticsearch availability on port ${ES_PORT}"
+  echo_info "Waiting for Elasticsearch availability on port ${ES_PORT}"
   local count=0
   local try=600
   local wait_time=1
@@ -133,13 +133,13 @@ check_es_availability() {
     fi
 
     if [ $RET -ne 0 ]; then
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e
   done
   if [ $count -eq $try ]; then
-    echo_error "Elasticseatch ${DEPLOYMENT_ES_CONTAINER_NAME} not available after $(( ${count} * ${wait_time}))s"
+    echo_error "Elasticsearch ${DEPLOYMENT_ES_CONTAINER_NAME} not available after $(( ${count} * ${wait_time}))s"
     exit 1
   fi
   echo_info "Elasticsearch ${DEPLOYMENT_ES_CONTAINER_NAME} up and available"
@@ -171,7 +171,7 @@ do_upgrade(){
     set -e
     echo_info "Elasticsearch migration to version is enabled! Starting..."
     echo_warn "Please remove DEPLOYMENT_ES_MIGRATION_ENABLED when the migration is done."
-    echo_info "Checking for intermediate elasticsearch upgrades"
+    echo_info "Checking for intermediate Elasticsearch upgrades"
     if [ -z "${DEPLOYMENT_ES_INTERMEDIATE_UPGRADE_VERSIONS:-}" ]; then
       echo_info "No intermediate upgrade is required. Skipped!"
       return 0
@@ -181,7 +181,7 @@ do_upgrade(){
     [ -z "${mount_point:-}" ] && return 0
     sudo cp -rf ${mount_point} ${mount_point}_old
     for elasticsearch_version in ${DEPLOYMENT_ES_INTERMEDIATE_UPGRADE_VERSIONS}; do
-      echo_info "Starting elasticsearch migration to ${elasticsearch_version}"
+      echo_info "Starting Elasticsearch migration to ${elasticsearch_version}"
       ${DOCKER_CMD} run \
       -d \
       -p "127.0.0.1:${DEPLOYMENT_ES_HTTP_PORT}:9200" \
@@ -200,7 +200,7 @@ do_upgrade(){
       --name ${DEPLOYMENT_ES_CONTAINER_NAME} ${DEPLOYMENT_ES_IMAGE}:${elasticsearch_version}
       check_es_availability ${DEPLOYMENT_ES_HTTP_PORT}
       if [[ "${elasticsearch_version}" == 8* ]]; then
-        echo_info "check for obsolete analytics indices"
+        echo_info "Checking for obsolete analytics indices"
         set +e
         indices_to_delete=$(curl -s "127.0.0.1:${DEPLOYMENT_ES_HTTP_PORT}/_settings?include_defaults=true" |
         jq -r 'to_entries[]
@@ -208,19 +208,19 @@ do_upgrade(){
         | .key' | grep 'analytics')
         set -e
         if [[ -n "${indices_to_delete}" ]]; then
-          echo_info "the following analytics es indices will be deleted: ${indices_to_delete}"
+          echo_info "The following analytics ES indices will be deleted: ${indices_to_delete//$'\n'/ }"
           while IFS= read -r index; do
             [ -z "${index}" ] && continue
             log "deleting index: ${index}"
             curl -sS -X DELETE "127.0.0.1:${DEPLOYMENT_ES_HTTP_PORT}/${index}"
           done <<< "$indices_to_delete"
-          echo_info "obsolete analytics indices deleting done"
+          echo_info "Obsolete analytics indices deleted"
         fi
       fi
       set +e
       local retry=0
       local maxretries=300
-      echo_info "upgrade system features"
+      echo_info "Upgrading system features"
       until [ "${retry}" -gt "${maxretries}" ]; do
         if curl -X POST "127.0.0.1:${DEPLOYMENT_ES_HTTP_PORT}/_migration/system_features" |
             jq -e '.reason == "No system indices require migration" or ( .features[] | select(.feature_name == "geoip") | .migration_status == "NO_MIGRATION_NEEDED")' >/dev/null; then
@@ -234,7 +234,7 @@ do_upgrade(){
         echo_warn "ERROR: geoip system feature migration did not complete after $maxretries retries"
       fi
       set -e
-      echo_info "upgrade system features done"
+      echo_info "System features upgraded"
       echo_info "Dropping container elasticsearch:${elasticsearch_version}..."
       ${DOCKER_CMD} stop ${DEPLOYMENT_ES_CONTAINER_NAME}
       ${DOCKER_CMD} rm ${DEPLOYMENT_ES_CONTAINER_NAME}
@@ -261,7 +261,7 @@ do_restore_es_dataset() {
   do_create_es
   local _esData="${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/_restore/search"
   if [ ! -d ${_esData} ]; then
-    echo_error "Elasticsearch data (${_esData}) don't exist."
+    echo_error "Elasticsearch data (${_esData}) does not exist."
     exit 1
   fi;
   if ${DEPLOYMENT_ES_EMBEDDED}; then

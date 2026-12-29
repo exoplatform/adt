@@ -25,40 +25,40 @@ do_get_matrix_settings() {
 }
 
 do_drop_matrix_data() {
-  echo_info "Dropping matrix data ..."
+  echo_info "Dropping Matrix data..."
   if [ "${DEPLOYMENT_MATRIX_ENABLED}" == "true" ] ; then
-    echo_info "Drops matrix container ${DEPLOYMENT_MATRIX_CONTAINER_NAME} ..."
+    echo_info "Dropping Matrix container ${DEPLOYMENT_MATRIX_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_MATRIX_CONTAINER_NAME}
-    echo_info "Drops Matrix docker volume ${DEPLOYMENT_MATRIX_CONTAINER_NAME}_data ..."
+    echo_info "Dropping Matrix docker volume ${DEPLOYMENT_MATRIX_CONTAINER_NAME}_data..."
     delete_docker_volume ${DEPLOYMENT_MATRIX_CONTAINER_NAME}_data
     echo_info "Done."
-    echo_info "matrix data dropped"
+    echo_info "Matrix data dropped"
   else
-    echo_info "Skip Drops matrix container ..."
+    echo_info "Skipping Matrix container removal..."
   fi
 }
 
 do_create_matrix() {
   if ${DEPLOYMENT_MATRIX_ENABLED}; then
-    echo_info "Creation of the Matrix Docker volume ${DEPLOYMENT_MATRIX_CONTAINER_NAME}_data ..."
+    echo_info "Creating the Matrix Docker volume ${DEPLOYMENT_MATRIX_CONTAINER_NAME}_data..."
     create_docker_volume ${DEPLOYMENT_MATRIX_CONTAINER_NAME}_data
   fi
 }
 
 do_stop_matrix() {
-  echo_info "Stopping matrix ..."
+  echo_info "Stopping Matrix..."
   if ! ${DEPLOYMENT_MATRIX_ENABLED}; then
-    echo_info "matrix wasn't specified, skiping its server container shutdown"
+    echo_info "Matrix not enabled, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_MATRIX_CONTAINER_NAME}
-  echo_info "matrix container ${DEPLOYMENT_MATRIX_CONTAINER_NAME} stopped."
+  echo_info "Matrix container ${DEPLOYMENT_MATRIX_CONTAINER_NAME} stopped."
 }
 
 do_start_matrix() {
-  echo_info "Starting matrix..."
+  echo_info "Starting Matrix..."
   if [ "${DEPLOYMENT_MATRIX_ENABLED}" == "false" ]; then
-    echo_info "matrix not specified, skiping its containers startup"
+    echo_info "Matrix not enabled, skipping its containers startup"
     return
   fi
   mkdir -p ${DEPLOYMENT_DIR}/matrix
@@ -127,7 +127,7 @@ check_matrix_availability() {
     RET=$?
     if [ $RET -ne 0 ]; then
       [ $((count % 10)) -eq 0 ] && echo_info "Matrix not yet available (${count} / ${try})..."
-      echo -n "."
+      echo_dot
       sleep 1
     fi
     set -e
@@ -147,7 +147,7 @@ do_restore_matrix_dataset() {
   do_create_matrix
   local _matrixData="${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/_restore/matrix_${INSTANCE_KEY}"
   if [ ! -d ${_matrixData} ]; then
-    echo_warn "matrix data (${_matrixData}) don't exist."
+    echo_warn "Matrix data (${_matrixData}) does not exist."
     return 1
   fi
   local mount_point=$(${DOCKER_CMD} volume inspect --format '{{ .Mountpoint }}' ${DEPLOYMENT_MATRIX_CONTAINER_NAME}_data)

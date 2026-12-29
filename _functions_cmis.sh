@@ -26,34 +26,34 @@ do_get_cmis_settings() {
 # Drops all CMIS Server datas used by the instance.
 #
 do_drop_cmis_data() {
-  echo_info "Dropping CMIS Server data ..."
+  echo_info "Dropping CMIS Server data..."
   if ${DEPLOYMENT_CMISSERVER_ENABLED}; then
-    echo_info "Drops CMIS Server container ${DEPLOYMENT_CMIS_CONTAINER_NAME} ..."
+    echo_info "Dropping CMIS Server container ${DEPLOYMENT_CMIS_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_CMIS_CONTAINER_NAME}
-    echo_info "Drops CMIS Server docker volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_logs ..."
+    echo_info "Dropping CMIS Server docker volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_logs..."
     delete_docker_volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_logs
-    echo_info "Drops CMIS Server docker volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_data ..."
+    echo_info "Dropping CMIS Server docker volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_data..."
     delete_docker_volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_data
     echo_info "Done."
     echo_info "CMIS Server data dropped"
   else
-    echo_info "Skip Drops CMIS Server container ..."
+    echo_info "Skipping CMIS Server container removal..."
   fi
 }
 
 do_create_cmis() {
   if ${DEPLOYMENT_CMISSERVER_ENABLED}; then
-    echo_info "Creation of the CMIS Server Docker volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_logs ..."
+    echo_info "Creating the CMIS Server Docker volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_logs..."
     create_docker_volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_logs
-    echo_info "Creation of the CMIS Server Docker volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_data ..."
+    echo_info "Creating the CMIS Server Docker volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_data..."
     create_docker_volume ${DEPLOYMENT_CMIS_CONTAINER_NAME}_data
   fi
 }
 
 do_stop_cmis() {
-  echo_info "Stopping CMIS Server ..."
+  echo_info "Stopping CMIS Server..."
   if ! ${DEPLOYMENT_CMISSERVER_ENABLED}; then
-    echo_info "CMIS Server wasn't started, skiping its server container shutdown"
+    echo_info "CMIS Server wasn't started, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_CMIS_CONTAINER_NAME}
@@ -63,7 +63,7 @@ do_stop_cmis() {
 do_start_cmis() {
   echo_info "Starting CMIS Server..."
   if ! ${DEPLOYMENT_CMISSERVER_ENABLED}; then
-    echo_info "CMIS Server wasn't specified, skiping its server container startup"
+    echo_info "CMIS Server not enabled, skipping its server container startup"
     return
   fi
 
@@ -123,7 +123,7 @@ check_cmis_availability() {
     fi
 
     if [ $RET -ne 0 ]; then
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e

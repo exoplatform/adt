@@ -28,25 +28,25 @@ do_get_clamav_settings() {
 # Drops all clamav data used by the instance.
 #
 do_drop_clamav_data() {
-  echo_info "Dropping Clamav data ..."
+  echo_info "Dropping Clamav data..."
   if [ "${DEPLOYMENT_CLAMAV_ENABLED}" == "true" ] ; then
-    echo_info "Drops Clamav container ${DEPLOYMENT_CLAMAV_CONTAINER_NAME} ..."
+    echo_info "Dropping Clamav container ${DEPLOYMENT_CLAMAV_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_CLAMAV_CONTAINER_NAME}
-    echo_info "Drops Clamav docker volume ${DEPLOYMENT_CLAMAV_CONTAINER_NAME}_logs ..."
+    echo_info "Dropping Clamav docker volume ${DEPLOYMENT_CLAMAV_CONTAINER_NAME}_logs..."
     delete_docker_volume ${DEPLOYMENT_CLAMAV_CONTAINER_NAME}_logs
     #echo_info "Drops CLAMAV docker volume ${DEPLOYMENT_CLAMAV_CONTAINER_NAME}_reports ..."
     #delete_docker_volume ${DEPLOYMENT_CLAMAV_CONTAINER_NAME}_reports
     echo_info "Done."
     echo_info "Clamav data dropped"
   else
-    echo_info "Skip Drops Clamav container ..."
+    echo_info "Skipping Clamav container removal..."
   fi
 }
 
 do_stop_clamav() {
-  echo_info "Stopping clamav ..."
+  echo_info "Stopping Clamav..."
   if [ "${DEPLOYMENT_CLAMAV_ENABLED}" == "false" ]; then
-    echo_info "Clamav wasn't specified, skiping its containers shutdown"
+    echo_info "Clamav not enabled, skipping its containers shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_CLAMAV_CONTAINER_NAME}
@@ -57,7 +57,7 @@ do_stop_clamav() {
 do_start_clamav() {
   echo_info "Starting Clamav..."
   if [ "${DEPLOYMENT_CLAMAV_ENABLED}" == "false" ]; then
-    echo_info "Clamav not specified, skiping its containers startup"
+    echo_info "Clamav not enabled, skipping its containers startup"
     return
   fi
   env_var DEPLOYMENT_JCR_DATA_DIR "${DEPLOYMENT_DIR}/gatein/data/jcr"
@@ -118,7 +118,7 @@ do_start_clamav() {
 }
   
 check_clamav_availability() {
-  echo_info "Waiting for clamav availability on port ${DEPLOYMENT_CLAMAV_PORT}"
+  echo_info "Waiting for Clamav availability on port ${DEPLOYMENT_CLAMAV_PORT}"
   local count=0
   local try=600
   local wait_time=1
@@ -132,7 +132,7 @@ check_clamav_availability() {
     RET=$?
     if [ $RET -ne 0 ]; then
       [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Clamav not yet available (${count} / ${try})..."    
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e

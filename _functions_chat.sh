@@ -38,7 +38,7 @@ do_get_chat_settings() {
 do_start_chat_server() {
   if ${DEPLOYMENT_CHAT_ENABLED}; then
     if [ ${DEPLOYMENT_CHAT_MONGODB_TYPE} == "DOCKER" ]; then 
-      echo_info "Starting chat server database ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME} ..."
+      echo_info "Starting chat server database ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME}..."
       delete_docker_container ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME}
       check_mongodb_intermediate_upgrades
       ${DOCKER_CMD} pull ${DEPLOYMENT_CHAT_MONGODB_IMAGE}:${DEPLOYMENT_CHAT_MONGODB_VERSION}   
@@ -83,7 +83,7 @@ do_start_chat_server() {
 }
 
 check_mongodb_availability() {
-  echo_info "Waiting for Mongodb availability on port ${DEPLOYMENT_CHAT_MONGODB_PORT}"
+  echo_info "Waiting for MongoDB availability on port ${DEPLOYMENT_CHAT_MONGODB_PORT}"
   local count=0
   local try=600
   local wait_time=60
@@ -108,21 +108,21 @@ check_mongodb_availability() {
     fi
     RET=$?
     if [ $RET -ne 0 ]; then
-      [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Mongodb not yet available (${count} / ${try})..."
-      echo -n "."
+      [ $(( ${count} % 10 )) -eq 0 ] && echo_info "MongoDB not yet available (${count} / ${try})..."
+      echo_dot
       sleep $wait_time
     fi
     set -e
   done
   if [ $count -eq $try ]; then
-    echo_error "Mongodb ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME} not available after $(( ${count} * ${wait_time}))s"
+    echo_error "MongoDB ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME} not available after $(( ${count} * ${wait_time}))s"
     exit 1
   fi
-  echo_info "Mongodb ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME} up and available"
+  echo_info "MongoDB ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME} up and available"
 }
 
 check_mongodb_intermediate_upgrades() {
-  echo_info "Checking for intermediate mongodb upgrades"
+  echo_info "Checking for intermediate MongoDB upgrades"
   if [ -z "${DEPLOYMENT_CHAT_INTERMEDIATE_MONGODB_UPGRADE_VERSIONS:-}" ]; then 
     echo_info "No intermediate upgrade is required. Skipped!"
     return 0
@@ -202,7 +202,7 @@ do_init_empty_chat_database() {
     return
   fi
 
-  echo_info "Initialize chat database ${DEPLOYMENT_CHAT_MONGODB_NAME} ..."
+  echo_info "Initializing chat database ${DEPLOYMENT_CHAT_MONGODB_NAME}..."
 
   do_drop_chat_database
   do_create_chat_database
@@ -227,7 +227,7 @@ do_create_chat_database() {
     return
   fi
 
-  echo_info "Creating chat database ${DEPLOYMENT_CHAT_MONGODB_NAME} ..."
+  echo_info "Creating chat database ${DEPLOYMENT_CHAT_MONGODB_NAME}..."
   if [ ${DEPLOYMENT_CHAT_MONGODB_TYPE} == "HOST" ]; then  
     do_create_chat_mongo_database
   else
@@ -244,7 +244,7 @@ do_drop_chat_database() {
     return
   fi
 
-  echo_info "Drops MongoDB database ${DEPLOYMENT_CHAT_MONGODB_NAME} ..."
+  echo_info "Dropping MongoDB database ${DEPLOYMENT_CHAT_MONGODB_NAME}..."
   if [ ${DEPLOYMENT_CHAT_MONGODB_TYPE} == "HOST" ]; then  
     do_drop_chat_mongo_database
   else
@@ -264,7 +264,7 @@ do_create_chat_mongo_database() {
    exit 1
   fi;
   # Database are automatically created the first time we access it
-  echo_info "Creating chat databse ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME} in ${DEPLOYMENT_CHAT_MONGODB_HOSTNAME}:${DEPLOYMENT_CHAT_MONGODB_PORT}..."
+  echo_info "Creating chat database ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME} in ${DEPLOYMENT_CHAT_MONGODB_HOSTNAME}:${DEPLOYMENT_CHAT_MONGODB_PORT}..."
   mongo ${DEPLOYMENT_CHAT_MONGODB_HOSTNAME}:${DEPLOYMENT_CHAT_MONGODB_PORT}/${DEPLOYMENT_CHAT_MONGODB_NAME} --quiet --eval "db.getCollectionNames()" > /dev/null
   echo 'show dbs' | mongo ${DEPLOYMENT_CHAT_MONGODB_HOSTNAME}:${DEPLOYMENT_CHAT_MONGODB_PORT} --quiet
   echo_info "Done."
@@ -280,7 +280,7 @@ do_drop_chat_mongo_database() {
    exit 1
   fi;
 
-  echo_info "Drop chat databse ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME} in ${DEPLOYMENT_CHAT_MONGODB_HOSTNAME}:${DEPLOYMENT_CHAT_MONGODB_PORT}..."
+  echo_info "Dropping chat database ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME} in ${DEPLOYMENT_CHAT_MONGODB_HOSTNAME}:${DEPLOYMENT_CHAT_MONGODB_PORT}..."
   mongo ${DEPLOYMENT_CHAT_MONGODB_HOSTNAME}:${DEPLOYMENT_CHAT_MONGODB_PORT}/${DEPLOYMENT_CHAT_MONGODB_NAME} --quiet --eval "db.dropDatabase()" > /dev/null
   echo 'show dbs' | mongo ${DEPLOYMENT_CHAT_MONGODB_HOSTNAME}:${DEPLOYMENT_CHAT_MONGODB_PORT} --quiet
   echo_info "Done."
@@ -300,7 +300,7 @@ do_restore_chat_mongo_dataset() {
     DOCKER)
       local dbname="chat"
       [ -f "$_dbnamefile" -a -s "$_dbnamefile" ] && dbname=$(cat $_dbnamefile)
-      echo_info "Restauring dump file to mongo server..."
+      echo_info "Restoring dump file to mongo server..."
       ${DOCKER_CMD} cp ${_dumpfile} ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME}:/tmp/
       ${DOCKER_CMD} exec ${DEPLOYMENT_CHAT_MONGODB_CONTAINER_NAME} mongorestore --nsFrom "${dbname}.*" --nsTo "${DEPLOYMENT_CHAT_MONGODB_NAME}.*" --quiet --archive=/tmp/chat.dump
       echo_info "Done."

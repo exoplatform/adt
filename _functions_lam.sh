@@ -26,21 +26,21 @@ do_get_lam_settings() {
 # Drops all LDAP Account Manager data used by the instance.
 #
 do_drop_lam_data() {
-  echo_info "Dropping LDAP Account Manager data ..."
+  echo_info "Dropping LDAP Account Manager data..."
   if [ "${DEPLOYMENT_LAM_ENABLED}" == "true" ]; then
-    echo_info "Drops LDAP Account Manager container ${DEPLOYMENT_LAM_CONTAINER_NAME} ..."
+    echo_info "Dropping LDAP Account Manager container ${DEPLOYMENT_LAM_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_LAM_CONTAINER_NAME}
     echo_info "Done."
     echo_info "LDAP Account Manager data dropped"
   else
-    echo_info "Skip Drops LDAP Account Manager container ..."
+    echo_info "Skipping LDAP Account Manager container removal..."
   fi
 }
 
 do_stop_lam() {
-  echo_info "Stopping LDAP Account Manager ..."
+  echo_info "Stopping LDAP Account Manager..."
   if [ "${DEPLOYMENT_LAM_ENABLED}" == "false" ]; then
-    echo_info "LDAP Account Manager wasn't specified, skiping its server container shutdown"
+    echo_info "LDAP Account Manager not enabled, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_LAM_CONTAINER_NAME}
@@ -55,7 +55,7 @@ do_start_lam() {
     return
   fi
   if [ "${DEPLOYMENT_LAM_ENABLED}" == "false" ]; then
-    echo_info "LDAP Account Manager not specified, skiping its server container startup"
+    echo_info "LDAP Account Manager not enabled, skipping its server container startup"
     return
   fi
 
@@ -97,7 +97,7 @@ check_lam_availability() {
     RET=$?
     if [ $RET -ne 0 ]; then
       [ $(( ${count} % 10 )) -eq 0 ] && echo_info "LDAP Account Manager not yet available (${count} / ${try})..."    
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e

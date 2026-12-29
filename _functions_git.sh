@@ -42,7 +42,7 @@ clone_or_fetch_git_repo() {
   local _orga=$(echo $1 | cut -d: -f1)
   local _repo=$(echo $1 | cut -d: -f2)
   local _src_dir=$2
-  echo_info "Updating repository ${_repo} in ${_src_dir} ..."
+  echo_info "Updating repository ${_repo} in ${_src_dir}..."
   if [ -d ${_src_dir}/${_repo}.git -a ! -d ${_src_dir}/${_repo}.git/.git ]; then
     rm -rf ${_src_dir}/${_repo}.git
   fi

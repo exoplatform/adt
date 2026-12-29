@@ -26,42 +26,42 @@ do_get_onlyoffice_settings() {
 # Drops all Onlyoffice datas used by the instance.
 #
 do_drop_onlyoffice_data() {
-  echo_info "Dropping onlyoffice data ..."
+  echo_info "Dropping OnlyOffice data..."
   if ${DEPLOYMENT_ONLYOFFICE_DOCUMENTSERVER_ENABLED}; then
-    echo_info "Drops Onlyoffice container ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME} ..."
+    echo_info "Dropping OnlyOffice container ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}
-    echo_info "Drops Onlyoffice docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_logs ..."
+    echo_info "Dropping OnlyOffice docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_logs..."
     delete_docker_volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_logs
-    echo_info "Drops Onlyoffice docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_data ..."
+    echo_info "Dropping OnlyOffice docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_data..."
     delete_docker_volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_data
-    echo_info "Drops Onlyoffice docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_lib ..."
+    echo_info "Dropping OnlyOffice docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_lib..."
     delete_docker_volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_lib
-    echo_info "Drops Onlyoffice docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_db ..."
+    echo_info "Dropping OnlyOffice docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_db..."
     delete_docker_volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_db
     echo_info "Done."
-    echo_info "Onlyoffice data dropped"
+    echo_info "OnlyOffice data dropped"
   else
-    echo_info "Skip Drops Onlyoffice container ..."
+    echo_info "Skipping OnlyOffice container removal..."
   fi
 }
 
 do_create_onlyoffice() {
   if ${DEPLOYMENT_ONLYOFFICE_DOCUMENTSERVER_ENABLED}; then
-    echo_info "Creation of the OnlyOffice Docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_logs ..."
+    echo_info "Creating the OnlyOffice Docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_logs..."
     create_docker_volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_logs
-    echo_info "Creation of the OnlyOffice Docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_data ..."
+    echo_info "Creating the OnlyOffice Docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_data..."
     create_docker_volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_data
-    echo_info "Creation of the OnlyOffice Docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_lib ..."
+    echo_info "Creating the OnlyOffice Docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_lib..."
     create_docker_volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_lib
-    echo_info "Creation of the OnlyOffice Docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_db ..."
+    echo_info "Creating the OnlyOffice Docker volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_db..."
     create_docker_volume ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}_db
   fi
 }
 
 do_stop_onlyoffice() {
-  echo_info "Stopping OnlyOffice ..."
+  echo_info "Stopping OnlyOffice..."
   if ! ${DEPLOYMENT_ONLYOFFICE_DOCUMENTSERVER_ENABLED}; then
-    echo_info "Onlyoffice addon wasn't specified, skiping its server container shutdown"
+    echo_info "OnlyOffice add-on not enabled, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME}
@@ -71,7 +71,7 @@ do_stop_onlyoffice() {
 do_start_onlyoffice() {
   echo_info "Starting OnlyOffice..."
   if ! ${DEPLOYMENT_ONLYOFFICE_DOCUMENTSERVER_ENABLED}; then
-    echo_info "Onlyoffice addon not specified, skiping its server container startup"
+    echo_info "OnlyOffice add-on not enabled, skipping its server container startup"
     return
   fi
 
@@ -127,12 +127,12 @@ do_start_onlyoffice() {
   if [ ${DEPLOYMENT_ONLYOFFICE_IMAGE_VERSION%%.*} -lt "6" ]; then
     check_onlyoffice_availability
   else 
-    echo_info "Onlyoffice DocumentServer ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME} up and available"
+    echo_info "OnlyOffice DocumentServer ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME} up and available"
   fi
 }
 
 check_onlyoffice_availability() {
-  echo_info "Waiting for Onlyoffice DocumentServer availability on port ${DEPLOYMENT_ONLYOFFICE_HTTP_PORT}"
+  echo_info "Waiting for OnlyOffice DocumentServer availability on port ${DEPLOYMENT_ONLYOFFICE_HTTP_PORT}"
   local count=0
   local try=600
   local wait_time=1
@@ -157,16 +157,16 @@ check_onlyoffice_availability() {
     fi
 
     if [ $RET -ne 0 ]; then
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e
   done
   if [ $count -eq $try ]; then
-    echo_error "Onlyoffice DocumentServer ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME} not available after $(( ${count} * ${wait_time}))s"
+    echo_error "OnlyOffice DocumentServer ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME} not available after $(( ${count} * ${wait_time}))s"
     exit 1
   fi
-  echo_info "Onlyoffice DocumentServer ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME} up and available"
+  echo_info "OnlyOffice DocumentServer ${DEPLOYMENT_ONLYOFFICE_CONTAINER_NAME} up and available"
 }
 
 # #############################################################################

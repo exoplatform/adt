@@ -30,7 +30,7 @@ do_generate_awstats(){
   shift
   if ! ${_dev_mode}; then
     if [ -e /usr/lib/cgi-bin/awstats.pl ]; then
-      echo_info "Generating AWStats data for domain ${_domain} ..."
+      echo_info "Generating AWStats data for domain ${_domain}..."
       sudo /usr/lib/cgi-bin/awstats.pl -config=${_domain} -update
       echo_info "Done."
     else

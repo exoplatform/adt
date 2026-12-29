@@ -31,9 +31,9 @@ do_get_keycloak_settings() {
 # Drops all Keycloak data used by the instance.
 #
 do_drop_keycloak_data() {
-  echo_info "Dropping Keycloak data ..."
+  echo_info "Dropping Keycloak data..."
   if [ "${DEPLOYMENT_KEYCLOAK_ENABLED}" == "true" ]; then
-    echo_info "Drops Keycloak container ${DEPLOYMENT_KEYCLOAK_CONTAINER_NAME} ..."
+    echo_info "Dropping Keycloak container ${DEPLOYMENT_KEYCLOAK_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_KEYCLOAK_CONTAINER_NAME}
     delete_docker_volume ${DEPLOYMENT_KEYCLOAK_CONTAINER_NAME}
     if [ -d ${DEPLOYMENT_DIR}/logs/keycloak ]; then
@@ -49,21 +49,21 @@ do_drop_keycloak_data() {
     echo_info "Done."
     echo_info "Keycloak data dropped"
   else
-    echo_info "Skip Drops Keycloak container ..."
+    echo_info "Skipping Keycloak container removal..."
   fi
 }
 
 do_create_keycloak() {
   if [ "${DEPLOYMENT_KEYCLOAK_ENABLED}" == "true" ]; then
-    echo_info "Creation of the Keycloak Docker volume ${DEPLOYMENT_KEYCLOAK_CONTAINER_NAME} ..."
+    echo_info "Creating the Keycloak Docker volume ${DEPLOYMENT_KEYCLOAK_CONTAINER_NAME}..."
     create_docker_volume ${DEPLOYMENT_KEYCLOAK_CONTAINER_NAME}
   fi  
 }
 
 do_stop_keycloak() {
-  echo_info "Stopping Keycloak ..."
+  echo_info "Stopping Keycloak..."
   if [ "${DEPLOYMENT_KEYCLOAK_ENABLED}" == "false" ]; then
-    echo_info "Keycloak wasn't specified, skiping its server container shutdown"
+    echo_info "Keycloak not enabled, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_KEYCLOAK_CONTAINER_NAME}
@@ -73,7 +73,7 @@ do_stop_keycloak() {
 do_start_keycloak() {
   echo_info "Starting Keycloak..."
   if [ "${DEPLOYMENT_KEYCLOAK_ENABLED}" == "false" ]; then
-    echo_info "Keycloak not specified, skiping its server container startup"
+    echo_info "Keycloak not enabled, skipping its server container startup"
     return
   fi
 
@@ -138,7 +138,7 @@ check_keycloak_availability() {
     RET=$?
     if [ $RET -ne 0 ]; then
       [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Keycloak not yet available (${count} / ${try})..."    
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e
@@ -156,7 +156,7 @@ do_restore_keycloak_dataset() {
   do_create_keycloak
   local _keycloakData="${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/_restore/keycloak"
   if [ ! -d ${_keycloakData} ]; then
-    echo_warn "Keycloak data (${_keycloakData}) don't exist."
+    echo_warn "Keycloak data (${_keycloakData}) does not exist."
     return 0
   fi
   local mount_point=$(${DOCKER_CMD} volume inspect --format '{{ .Mountpoint }}' ${DEPLOYMENT_KEYCLOAK_CONTAINER_NAME})

@@ -27,18 +27,18 @@ do_get_frontail_settings() {
 #
 do_drop_frontail_data() {
   if [ "${DEPLOYMENT_FRONTAIL_ENABLED}" == "true" ]; then
-    echo_info "Drops Frontail container ${DEPLOYMENT_FRONTAIL_CONTAINER_NAME} ..."
+    echo_info "Dropping Frontail container ${DEPLOYMENT_FRONTAIL_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_FRONTAIL_CONTAINER_NAME}
     echo_info "Done."
   else
-    echo_info "Skip Drops Frontail container ..."
+    echo_info "Skipping Frontail container removal..."
   fi
 }
 
 do_stop_frontail() {
-  echo_info "Stopping Frontail ..."
+  echo_info "Stopping Frontail..."
   if [ "${DEPLOYMENT_FRONTAIL_ENABLED}" == "false" ]; then
-    echo_info "Frontail wasn't specified, skiping its server container shutdown"
+    echo_info "Frontail not enabled, skipping its server container shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_FRONTAIL_CONTAINER_NAME}
@@ -48,7 +48,7 @@ do_stop_frontail() {
 do_start_frontail() {
   echo_info "Starting Frontail..."
   if [ "${DEPLOYMENT_FRONTAIL_ENABLED}" == "false" ]; then
-    echo_info "Frontail not specified, skiping its server container startup"
+    echo_info "Frontail not enabled, skipping its server container startup"
     return
   fi
 
@@ -82,7 +82,7 @@ check_frontail_availability() {
     RET=$?
     if [ $RET -ne 0 ]; then
       [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Frontail not yet available (${count} / ${try})..."    
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e

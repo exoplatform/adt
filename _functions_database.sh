@@ -31,7 +31,7 @@ do_configure_datasource_file() {
   if [ "${DB_SERVER_PATCH}" != "UNSET" ]; then
     # Prepare the patch
     cp ${DB_SERVER_PATCH} ${WORKING_FILE_PREFIX}.patch
-    echo_info "Applying on ${FILE_TO_PATCH} the patch $DB_SERVER_PATCH ..."
+    echo_info "Applying on ${FILE_TO_PATCH} the patch $DB_SERVER_PATCH..."
     cp ${FILE_TO_PATCH} ${WORKING_FILE_PREFIX}.ori
     replace_in_file ${WORKING_FILE_PREFIX}.patch "@DB_IDM_DEFAULT_NAME@" "${DEPLOYMENT_DB_IDM_DEFAULT_NAME}"
     replace_in_file ${WORKING_FILE_PREFIX}.patch "@DB_JCR_DEFAULT_NAME@" "${DEPLOYMENT_DB_JCR_DEFAULT_NAME}"
@@ -151,7 +151,7 @@ check_pg_upgrades() {
   local data_pg_version=$(sudo cat ${mount_point}/PG_VERSION 2>/dev/null| xargs -n 1)
   [ -z "${data_pg_version:-}" ] && return 0
   if (( $(echo "${DEPLOYMENT_DATABASE_VERSION} > ${data_pg_version}" |bc -l) )); then
-     echo_info "Postgres Database changes detected. Performing upgrade from ${data_pg_version} to ${DEPLOYMENT_DATABASE_VERSION} version ..."
+     echo_info "PostgreSQL database changes detected. Performing upgrade from ${data_pg_version} to ${DEPLOYMENT_DATABASE_VERSION} version..."
      local tmproot
      tmproot="$(mktemp -d /tmp/pgupgrade.XXXXXXXX)"
      local tmpfolder="${tmproot}/pgold"
@@ -174,7 +174,7 @@ check_pg_upgrades() {
 do_create_database() {
   case ${DEPLOYMENT_DB_TYPE} in
     MYSQL)
-      echo_info "Creating MySQL database ${DEPLOYMENT_DATABASE_NAME} ..."
+      echo_info "Creating MySQL database ${DEPLOYMENT_DATABASE_NAME}..."
       if [ ! -e ${HOME}/.my.cnf ]; then
        echo_error "\${HOME}/.my.cnf doesn't exist. Please create it to define your credentials to manage your MySQL Server"
        exit 1
@@ -216,7 +216,7 @@ do_create_database() {
 do_drop_database() {
   case ${DEPLOYMENT_DB_TYPE} in
     MYSQL)
-      echo_info "Drops MySQL database ${DEPLOYMENT_DATABASE_NAME} ..."
+      echo_info "Dropping MySQL database ${DEPLOYMENT_DATABASE_NAME}..."
       if [ ! -e ${HOME}/.my.cnf ]; then
        echo_error "\${HOME}/.my.cnf doesn't exist. Please create it to define your credentials to manage your MySQL Server"
        exit 1
@@ -228,12 +228,12 @@ do_drop_database() {
       echo_info "Done."
     ;;
     HSQLDB)
-      echo_info "Drops HSQLDB database ..."
+      echo_info "Dropping HSQLDB database..."
       rm -rf ${DEPLOYMENT_DIR}/gatein/data/hsqldb
       echo_info "Done."
     ;;
     DOCKER_*)
-      echo_info "Drops docker volumes ..."
+      echo_info "Dropping docker volumes..."
       delete_docker_container ${DEPLOYMENT_CONTAINER_NAME}
       delete_docker_volume ${DEPLOYMENT_CONTAINER_NAME}
     ;;
@@ -353,20 +353,20 @@ do_dump_database_dataset() {
       if [[ ${DEPLOYMENT_DB_TYPE} =~ DOCKER.* ]]; then
         do_start_database
       fi
-      echo_info "Exporting database ${DEPLOYMENT_DATABASE_NAME} content ..."
+      echo_info "Exporting database ${DEPLOYMENT_DATABASE_NAME} content..."
       local DATABASE_CMD_DUMP=$(echo "${DATABASE_CMD} --routines --triggers --no-tablespaces" | sed 's/mysql -h db -u/mysqldump -h db -u/')
       ${DATABASE_CMD_DUMP} > ${_backupfile}
-      echo_info "Exportation done"
+      echo_info "Export done"
       if [[ ${DEPLOYMENT_DB_TYPE} =~ DOCKER.* ]]; then
         do_stop_database
       fi
     ;;
     DOCKER_POSTGRES)
       do_start_database
-      echo_info "Exporting database ${DEPLOYMENT_DATABASE_NAME} content ..."
+      echo_info "Exporting database ${DEPLOYMENT_DATABASE_NAME} content..."
       local DATABASE_CMD_DUMP=$(echo "${DATABASE_CMD}" | sed 's/psql/pg_dump/g')
       ${DATABASE_CMD_DUMP} > ${_backupfile}
-      echo_info "Exportation done"
+      echo_info "Export done"
     ;;
     *)
       echo_error "Dataset backup isn't supported for database type \"${DEPLOYMENT_DB_TYPE}\""
@@ -389,18 +389,18 @@ do_restore_database_dataset() {
       if [[ ${DEPLOYMENT_DB_TYPE} =~ DOCKER.* ]]; then
         do_start_database
       fi
-      echo_info "Importing database ${DEPLOYMENT_DATABASE_NAME} content ..."
+      echo_info "Importing database ${DEPLOYMENT_DATABASE_NAME} content..."
       pv -p -t -e -a -r -b ${_backupfile} | ${DATABASE_CMD}
-      echo_info "Importation done"
+      echo_info "Import done"
       if [[ ${DEPLOYMENT_DB_TYPE} =~ DOCKER.* ]]; then
         do_stop_database
       fi
     ;;
     DOCKER_POSTGRES)
       do_start_database
-      echo_info "Importing database ${DEPLOYMENT_DATABASE_NAME} content ..."
+      echo_info "Importing database ${DEPLOYMENT_DATABASE_NAME} content..."
       pv -p -t -e -a -r -b ${_backupfile} | ${DATABASE_CMD} >/dev/null
-      echo_info "Importation done"
+      echo_info "Import done"
     ;;
     *)
       echo_error "Dataset restoration isn't supported for database type \"${DEPLOYMENT_DB_TYPE}\""
@@ -433,7 +433,7 @@ DELETE FROM STG_SCOPES WHERE SCOPE_ID = ${_scopeId};
 DELETE FROM MATRIX_ROOM;
 DELETE FROM SOC_IDENTITY_PROPERTIES where name = "matrixId";
 EOF
-      echo_info "Reset Matrix plf database initialization on ${DEPLOYMENT_DATABASE_NAME} database ..."
+      echo_info "Resetting Matrix plf database initialization on ${DEPLOYMENT_DATABASE_NAME} database..."
       pv -p -t -e -a -r -b ${_matrixsql} | ${DATABASE_CMD}
       echo_info "Reset done"
       if [[ ${DEPLOYMENT_DB_TYPE} =~ DOCKER.* ]]; then
@@ -496,7 +496,7 @@ check_database_availability() {
       ;;
     esac
     if [ $RET -ne $valid_result ]; then
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e

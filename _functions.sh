@@ -1483,7 +1483,7 @@ initialize_product_settings() {
 
       ## Global configuration checks
       if ${DEPLOYMENT_PUSH_NOTIFICATIONS_ENABLED:-} && [ -z "${DEPLOYMENT_PUSH_NOTIFICATIONS_CONFIGURATION_FILE}" ]; then
-        echo_warn "Push notification are enabled but the firebase configuration file is not specified (\"DEPLOYMENT_PUSH_NOTIFICATIONS_CONFIGURATION_FILE\" property)"
+        echo_warn "Push notifications are enabled but the firebase configuration file is not specified (\"DEPLOYMENT_PUSH_NOTIFICATIONS_CONFIGURATION_FILE\" property)"
       fi
 
     ;;
@@ -1547,11 +1547,11 @@ do_download_server() {
   env_var ARTIFACT_REPO_URL ${PRODUCT_ARTIFACT_URL}
   env_var ARTIFACT_LOCAL_PATH ${PRODUCT_ARTIFACT_LOCAL_PATH}
   env_var ARTIFACT_DL_URL $(do_build_url "${ACCEPTANCE_SCHEME}" "${ACCEPTANCE_HOST}" "${ACCEPTANCE_PORT}" "/downloads/${PRODUCT_NAME}-${ARTIFACT_TIMESTAMP}.${ARTIFACT_PACKAGING}")
-  echo_info "Remove downloads older than 15 days ..."
+  echo_info "Removing downloads older than 15 days..."
   find ${DL_DIR} -type f -mtime +15 -exec rm {} \;
-  echo_info "Remove broken symlinks ..."
+  echo_info "Removing broken symlinks..."
   find -L ${DL_DIR} -type l -exec rm {} \;
-  echo_info "Remove empty directories ..."
+  echo_info "Removing empty directories..."
   find ${DL_DIR} -depth -empty -delete
 }
 
@@ -1560,7 +1560,7 @@ do_download_dataset() {
   validate_env_var "PRODUCT_NAME"
   validate_env_var "PRODUCT_BRANCH"
   validate_env_var "INSTANCE_DESCRIPTION"
-  echo_info "Updating local dataset for ${INSTANCE_DESCRIPTION} ${PRODUCT_BRANCH} from the storage server ..."
+  echo_info "Updating local dataset for ${INSTANCE_DESCRIPTION} ${PRODUCT_BRANCH} from the storage server..."
   if [ ! -z "${DATASET_DATA_VALUES_ARCHIVE}" ] && [ ! -z "${DATASET_DATA_INDEX_ARCHIVE}" ] && [ ! -z "${DATASET_DB_ARCHIVE}" ]; then
     mkdir -p ${DS_DIR}/${PRODUCT_NAME}-${PRODUCT_BRANCH}
     if rsync --ipv4 -e ssh --stats --temp-dir=${TMP_DIR} -aLP "${DATASET_DB_ARCHIVE%.tar.*}.tar.zst" ${DS_DIR}/${PRODUCT_NAME}-${PRODUCT_BRANCH}/db.tar.zst 2>/dev/null; then
@@ -1650,7 +1650,7 @@ do_dump_dataset(){
   fi
   mkdir -p ${_dumpdir}/codec
   if [ -f ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}/codeckey.txt ]; then
-    echo_info "Backing up codec file ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}/codeckey.txt ..."
+    echo_info "Backing up codec file ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}/codeckey.txt..."
     echo_info "Codeckey md5sum: $(md5sum ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}/codeckey.txt | awk '{print $1}')"
     cp -f ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}/codeckey.txt ${_dumpdir}/codec
     echo_info "Done."
@@ -1660,7 +1660,7 @@ do_dump_dataset(){
   do_dump_database_dataset "${_dumpdir}"
 
   do_dump_es_dataset "${_dumpdir}"
-  echo_info "Generating dataset ..."
+  echo_info "Generating dataset..."
 
   local _bakcupExt=""
   if ${DEPLOYMENT_CHAT_ENABLED}; then
@@ -1675,7 +1675,7 @@ do_dump_dataset(){
   _bakcupExt="$(echo ${_bakcupExt} | xargs -r)"
   display_time ${NICE_CMD} tar ${TAR_COMPRESS_PRG} --directory "${_dumpdir}" -cf ${DS_DIR}/${DS_FILENAME}.tar.zst exo search backup.sql codec ${_bakcupExt}
   echo_info "Done."
-  echo_info "Dataset ${DS_DIR}/${DS_FILENAME}.tar.zst has been successfuly created!"
+  echo_info "Dataset ${DS_DIR}/${DS_FILENAME}.tar.zst has been successfully created!"
   sudo rm -rf "${_dumpdir}"
   if [ ! -z "${DS_TARGET_SERVER:-}" ]; then
     do_transfer_dataset
@@ -1707,11 +1707,11 @@ do_restore_dataset(){
   do_drop_data
 
   mkdir -p ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/_restore
-  echo_info "Loading dataset ..."
+  echo_info "Loading dataset..."
   display_time ${NICE_CMD} tar ${TAR_COMPRESS_PRG} --directory ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/_restore -xf ${_ds_file}
   mv ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/_restore/exo/* ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/
   if [ -f ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/_restore/codec/codeckey.txt ]; then
-    echo_info "Restoring codec file ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}/codeckey.txt ..."
+    echo_info "Restoring codec file ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}/codeckey.txt..."
     echo_info "Codeckey md5sum: $(md5sum ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/_restore/codec/codeckey.txt | awk '{print $1}')"
     mkdir -p ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}
     mv ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/_restore/codec/codeckey.txt ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}
@@ -1745,7 +1745,7 @@ do_restore_dataset(){
 }
 
 do_init_empty_data(){
-  echo_info "Deleting all existing data for ${INSTANCE_DESCRIPTION} ..."
+  echo_info "Deleting all existing data for ${INSTANCE_DESCRIPTION}..."
   if ${DEPLOYMENT_DATABASE_ENABLED}; then
     do_drop_database
     do_create_database
@@ -1799,13 +1799,13 @@ do_init_empty_data(){
 # Drops all data used by the instance.
 #
 do_drop_data() {
-  echo_info "Drops instance indexes ..."
+  echo_info "Dropping instance indexes..."
   rm -rf ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/jcr/index/
   echo_info "Done."
-  echo_info "Drops instance values ..."
+  echo_info "Dropping instance values..."
   rm -rf ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}/jcr/values/
   echo_info "Done."
-  echo_info "Drops instance codec folder ..."
+  echo_info "Dropping instance codec folder..."
   rm -rf ${DEPLOYMENT_DIR}/${DEPLOYMENT_CODEC_DIR}/
   echo_info "Done."
   # a generated root password belongs to the dropped data, and the server never writes over an old file
@@ -1817,7 +1817,7 @@ do_drop_data() {
 #
 do_unpack_server() {
   rm -rf ${TMP_DIR}/${INSTANCE_KEY}
-  echo_info "Unpacking server ..."
+  echo_info "Unpacking server..."
   mkdir -p ${TMP_DIR}/${INSTANCE_KEY}
   set +e
   case ${ARTIFACT_PACKAGING} in
@@ -1825,7 +1825,7 @@ do_unpack_server() {
       unzip -q ${ARTIFACT_LOCAL_PATH} -d ${TMP_DIR}/${INSTANCE_KEY}
       if [ "$?" -ne "0" ]; then
         # If unpack fails we try to redownload the archive
-        echo_warn "unpack of the server failed. We will try to download it a second time."
+        echo_warn "Unpack of the server failed. We will try to download it a second time."
         rm ${ARTIFACT_LOCAL_PATH}
         do_download_server
         unzip -q ${ARTIFACT_LOCAL_PATH} -d ${TMP_DIR}/${INSTANCE_KEY}
@@ -1840,7 +1840,7 @@ do_unpack_server() {
       tar -xzf ${ARTIFACT_LOCAL_PATH}
       if [ "$?" -ne "0" ]; then
         # If unpack fails we try to redownload the archive
-        echo_warn "unpack of the server failed. We will try to download it a second time."
+        echo_warn "Unpack of the server failed. We will try to download it a second time."
         rm ${ARTIFACT_LOCAL_PATH}
         do_download_server
         tar -xzf ${ARTIFACT_LOCAL_PATH}
@@ -1860,7 +1860,7 @@ do_unpack_server() {
   set -e
   DEPLOYMENT_PID_FILE=${SRV_DIR}/${INSTANCE_KEY}.pid
   mkdir -p ${SRV_DIR}
-  echo_info "Deleting existing server ..."
+  echo_info "Deleting existing server..."
   local _kc_log_dir=$(find ${SRV_DIR}/${INSTANCE_KEY} -maxdepth 4 -name keycloak -type d -path "*/logs/keycloak" 2>/dev/null | head -1)
   if [ -n "${_kc_log_dir}" ] && [ -d "${_kc_log_dir}" ]; then
     ${DOCKER_CMD} run --rm -v ${_kc_log_dir}:/opt/keycloak/data/log alpine \
@@ -1901,19 +1901,19 @@ do_unpack_server() {
 # Creates all data directories used by the instance.
 #
 do_create_data() {
-  echo_info "Creates instance indexes directory ..."
+  echo_info "Creating instance indexes directory..."
   mkdir -p ${DEPLOYMENT_DIR}/gatein/data/jcr/index/
   echo_info "Done."
-  echo_info "Creates instance values directory ..."
+  echo_info "Creating instance values directory..."
   mkdir -p ${DEPLOYMENT_DIR}/gatein/data/jcr/values/
   echo_info "Done."
-  echo_info "Creates instance codec directory ..."
+  echo_info "Creating instance codec directory..."
   mkdir -p ${DEPLOYMENT_DIR}${DEPLOYMENT_CODEC_DIR}
   echo_info "Done."
 }
 
 do_configure_apache() {
-  echo_info "Configure and update AWStats ..."
+  echo_info "Configuring and updating AWStats..."
   mkdir -p ${AWSTATS_CONF_DIR}
   # Regenerates stats for this Vhosts
   export DOMAIN=${DEPLOYMENT_EXT_HOST}
@@ -1964,7 +1964,7 @@ do_configure_apache() {
     ;;
   esac
 
-  echo_info "Creating Apache Virtual Host ..."
+  echo_info "Creating Apache Virtual Host..."
   mkdir -p ${APACHE_CONF_DIR}
 
   # The parts the virtual hosts share (also rendered for the front-end by "init")
@@ -2007,7 +2007,7 @@ do_configure_apache() {
   echo "OK."
   DEPLOYMENT_LOG_URL=${DEPLOYMENT_URL}/logs/${DEPLOYMENT_SERVER_LOG_FILE}
   echo_info "Done."
-  echo_info "Rotate Apache logs ..."
+  echo_info "Rotating Apache logs..."
 
   rm -f ${TMP_DIR}/logrotate-${INSTANCE_KEY}
   evaluate_file_content ${ETC_DIR}/logrotate.d/instance.j2 ${TMP_DIR}/logrotate-${INSTANCE_KEY}
@@ -2025,7 +2025,7 @@ do_configure_apache() {
 }
 
 do_create_deployment_descriptor() {
-  echo_info "Creating deployment descriptor ..."
+  echo_info "Creating deployment descriptor..."
   mkdir -p ${ADT_CONF_DIR}
   evaluate_file_content ${ETC_DIR}/adt/config.j2 ${ADT_CONF_DIR}/${INSTANCE_KEY}.${ACCEPTANCE_HOST}
   # The descriptor is sourced by bash at every later list/start/stop/undeploy: keep none that could run something
@@ -2075,17 +2075,17 @@ do_deploy() {
     local _epthermal_ports_max=$(sysctl net.ipv4.ip_local_port_range | awk '{print $4}')
     local _deployment_ports_min="${DEPLOYMENT_PORT_PREFIX}00"
     if [[ "${_deployment_ports_min}" -ge "${_epthermal_ports_min}" && "${_deployment_ports_min}" -lt "${_epthermal_ports_max}" ]]; then 
-      echo_warn "Port ${DEPLOYMENT_PORT_PREFIX}XX is inside the server ephermal ports range (${_epthermal_ports_min} - ${_epthermal_ports_max})"
+      echo_warn "Port ${DEPLOYMENT_PORT_PREFIX}XX is inside the server ephemeral port range (${_epthermal_ports_min} - ${_epthermal_ports_max})"
       echo_warn "This increases the risk of deployment failures. DEPLOYMENT_PORT_PREFIX or ip_local_port_range needs to be reviewed!"
     else 
-      echo_info "Port ${DEPLOYMENT_PORT_PREFIX}XX is outside the server ephermal ports range (${_epthermal_ports_min} - ${_epthermal_ports_max})."
+      echo_info "Port ${DEPLOYMENT_PORT_PREFIX}XX is outside the server ephemeral port range (${_epthermal_ports_min} - ${_epthermal_ports_max})."
     fi
   fi
 
   if ${DEPLOYMENT_CHAT_ENABLED}; then
     if ! ${DEPLOYMENT_CHAT_EMBEDDED}; then 
         if [[ ! "${DEPLOYMENT_ADDONS}" =~ .*exo-chat-client.* ]]; then
-          echo_error "Chat server standalone is configured, the exo-chat-client addons must be specified on the addon list."
+          echo_error "Chat server standalone is configured, the exo-chat-client add-on must be specified on the add-on list."
           exit 1
         fi
     fi
@@ -2097,7 +2097,7 @@ do_deploy() {
         exit 1
     fi
     if keycloak_mode_has SAML && [[ ! "${DEPLOYMENT_ADDONS}" =~ .*exo-saml.* ]]; then
-      echo_error "Keycloak deployment with saml2 mode is enabled, the exo-saml addon must be specified on the addon list."
+      echo_error "Keycloak deployment with saml2 mode is enabled, the exo-saml add-on must be specified on the add-on list."
       exit 1
     fi
     # an instance deployed before these options has none of them: false, true and no address list are the former behaviour
@@ -2137,7 +2137,7 @@ do_deploy() {
 
   if ${DEPLOYMENT_CONTINUOUS_ENABLED:-false}; then
     if [[ ! "${PRODUCT_VERSION}" =~ .*-(M(BL|LT)|GA)$ ]]; then
-      echo_error "Continuous deployment is enabled and product version must ends with -MLT, -MBL or -GA (e.g. 7.2.0-MLT, 7.2.Z-MLT, 7.2.Z-meed-MLT or 7.2.Z-GA)!"
+      echo_error "Continuous deployment is enabled and product version must end with -MLT, -MBL or -GA (e.g. 7.2.0-MLT, 7.2.Z-MLT, 7.2.Z-meed-MLT or 7.2.Z-GA)!"
       exit 1
     fi
   fi
@@ -2271,14 +2271,14 @@ do_deploy() {
 
   if ${DEPLOYMENT_CALDAV_ENABLED}; then
     if [[ ! "${DEPLOYMENT_ADDONS}" =~ .*exo-caldav-integration.* ]]; then
-      echo_error "CalDAV deployment is enabled, the exo-caldav-integration addon must be specified on the addon list."
+      echo_error "CalDAV deployment is enabled, the exo-caldav-integration add-on must be specified on the add-on list."
       exit 1
     fi
   fi
 
   if [ ! -z "${DEPLOYMENT_CHAT_INTERMEDIATE_MONGODB_UPGRADE_VERSIONS:-}" ]; then 
     if [[ ! "${DEPLOYMENT_CHAT_INTERMEDIATE_MONGODB_UPGRADE_VERSIONS}" =~  ^([1-9]\.[0-9] ?)+$ ]]; then 
-      echo_error "Invalid intermediate mongo upgrade version!. Should contain only a list of major version eg 6.0 6.1 ..."
+      echo_error "Invalid intermediate mongo upgrade version. It should contain only a list of major versions, e.g. 6.0 6.1..."
       exit 1
     fi
     if [ ${DEPLOYMENT_CHAT_MONGODB_TYPE} != "DOCKER" ]; then 
@@ -2287,7 +2287,7 @@ do_deploy() {
     fi
   fi      
 
-  echo_info "Deploying server ${INSTANCE_DESCRIPTION} ..."
+  echo_info "Deploying server ${INSTANCE_DESCRIPTION}..."
 
   if [ "${DEPLOYMENT_MAILPIT_ENABLED}" == "true" ]; then
     env_var "DEPLOYMENT_SMTP_PORT" "${DEPLOYMENT_MAILPIT_SMTP_PORT}"
@@ -2307,7 +2307,7 @@ do_deploy() {
     do_stop
   fi
   if [ "${DEPLOYMENT_MODE}" == "KEEP_DATA" ] || [ "${DEPLOYMENT_MODE}" == "DUMP_DATASET" ] ; then
-    echo_info "Archiving existing data ${INSTANCE_DESCRIPTION} ..."
+    echo_info "Archiving existing data ${INSTANCE_DESCRIPTION}..."
     _tmpdir="${TMP_DIR}/archive-data.${INSTANCE_KEY}.${ACCEPTANCE_HOST}"
     mkdir -p "${_tmpdir}"
     echo_info "Using temporary directory ${_tmpdir}"
@@ -2386,7 +2386,7 @@ do_deploy() {
       do_init_empty_data
     ;;
     KEEP_DATA)
-      echo_info "Restoring previous data ${INSTANCE_DESCRIPTION} ..."
+      echo_info "Restoring previous data ${INSTANCE_DESCRIPTION}..."
       rm -rf ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}
       mkdir -p $(dirname ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR})
       cp -a ${_tmpdir}/$(basename ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}) ${DEPLOYMENT_DIR}/${DEPLOYMENT_DATA_DIR}
@@ -2432,7 +2432,7 @@ do_deploy() {
   do_configure_apache
   do_create_deployment_descriptor
   if [ -n "${_tmpdir:-}" ] && [ -d "${_tmpdir}" ]; then
-    echo_info "Cleaning up temporary archive directory ${_tmpdir} ..."
+    echo_info "Cleaning up temporary archive directory ${_tmpdir}..."
     rm -rf ${_tmpdir}
     echo_info "Done."
   fi
@@ -2449,7 +2449,7 @@ do_start() {
   # The server is supposed to be already deployed.
   # We load its settings from the configuration
   do_load_deployment_descriptor
-  echo_info "Starting server ${INSTANCE_DESCRIPTION} ..."
+  echo_info "Starting server ${INSTANCE_DESCRIPTION}..."
   chmod 755 ${DEPLOYMENT_DIR}/bin/*.sh
   mkdir -p $(dirname ${DEPLOYMENT_LOG_PATH})
   cd `dirname ${DEPLOYMENT_DIR}/${DEPLOYMENT_SERVER_SCRIPT}`
@@ -2651,7 +2651,7 @@ do_check_health() {
     _timeout=120
   fi
   local _deadline=$((SECONDS + _timeout))
-  echo_info "Checking ${_url} ..."
+  echo_info "Checking ${_url}..."
   while true; do
     _code=$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 10 "${_url}") || true
     case "${_code}" in
@@ -2685,7 +2685,7 @@ do_stop() {
     # We load its settings from the configuration
     do_load_deployment_descriptor
     if [ -n "${DEPLOYMENT_DIR}" ] && [ -e "${DEPLOYMENT_DIR}" ]; then
-      echo_info "Stopping server ${INSTANCE_DESCRIPTION} ... "
+      echo_info "Stopping server ${INSTANCE_DESCRIPTION}..."
 
       if [ -e ${DEPLOYMENT_PID_FILE} ]; then
         # Testing if pid file is valid
@@ -2728,14 +2728,14 @@ do_stop() {
                   set +e
                   ps ${pid}  > /dev/null
                   if [ $? -eq 0 ]; then
-                    echo_warn "The process [${pid}] is still present, waiting 30s before killing it...."
+                    echo_warn "The process [${pid}] is still present, waiting 30s before killing it..."
                     sleep 30
                     # test if the stop was done in the interval
                     ps ${pid} > /dev/null
                     if [ $? -eq 0 ]; then
                       echo_warn "The process [${pid}] is still present :"
                       ps ${pid}
-                      echo_warn "... Killing [${pid}] process ..."
+                      echo_warn "... Killing [${pid}] process..."
                       kill -9 ${pid}
                     else
                       echo_info "The process [${pid}] was gone in the interval"
@@ -2753,13 +2753,14 @@ do_stop() {
               exit 1
             ;;
           esac
-          echo_n_info "Waiting for shutdown "
+          echo_n_info "Waiting for shutdown"
           while [ -e ${DEPLOYMENT_PID_FILE} ];
           do
             sleep 5
-            echo -n "."
+            echo_dot
           done
           echo " OK."
+          ADT_DOTS=''
         ;;
         *)
           echo_error "Invalid application server type \"${DEPLOYMENT_APPSRV_TYPE}\""
@@ -2834,7 +2835,7 @@ do_undeploy() {
     do_drop_caldav_data
     do_drop_chat
     do_drop_es_data
-    echo_info "Undeploying server ${PRODUCT_DESCRIPTION} ${PRODUCT_VERSION} ..."
+    echo_info "Undeploying server ${PRODUCT_DESCRIPTION} ${PRODUCT_VERSION}..."
     # Delete Awstat config
     rm -f ${AWSTATS_CONF_DIR}/awstats.${DEPLOYMENT_EXT_HOST}.conf
     # Delete the vhost
@@ -2915,7 +2916,7 @@ do_list() {
 #
 do_start_all() {
   if [ "$(${CMD_LS} -A ${ADT_CONF_DIR})" ]; then
-    echo_info "Starting all servers ..."
+    echo_info "Starting all servers..."
     for f in ${ADT_CONF_DIR}/*
     do
       # Use a subshell to not expose settings loaded from the deployment descriptor
@@ -2935,7 +2936,7 @@ do_start_all() {
 #
 do_restart_all() {
   if [ "$(${CMD_LS} -A ${ADT_CONF_DIR})" ]; then
-    echo_info "Restarting all servers ..."
+    echo_info "Restarting all servers..."
     for f in ${ADT_CONF_DIR}/*
     do
       # Use a subshell to not expose settings loaded from the deployment descriptor
@@ -2956,7 +2957,7 @@ do_restart_all() {
 #
 do_stop_all() {
   if [ "$(${CMD_LS} -A ${ADT_CONF_DIR})" ]; then
-    echo_info "Stopping all servers ..."
+    echo_info "Stopping all servers..."
     for f in ${ADT_CONF_DIR}/*
     do
       # Use a subshell to not expose settings loaded from the deployment descriptor
@@ -2976,7 +2977,7 @@ do_stop_all() {
 #
 do_undeploy_all() {
   if [ "$(${CMD_LS} -A ${ADT_CONF_DIR})" ]; then
-    echo_info "Undeploying all servers ..."
+    echo_info "Undeploying all servers..."
     for f in ${ADT_CONF_DIR}/*
     do
       # Use a subshell to not expose settings loaded from the deployment descriptor

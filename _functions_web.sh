@@ -50,7 +50,7 @@ do_build_web() {
   mkdir -p "$(dirname "${ADT_WEB_BIN}")"
   _tmp="${ADT_WEB_BIN}.new.$$"
   _go_version=$(awk '/^go /{print $2; exit}' "${SCRIPT_DIR}/web/go.mod")
-  echo_info "Building adt-web (go ${_go_version}) ..."
+  echo_info "Building adt-web (go ${_go_version})..."
   if command -v go >/dev/null 2>&1 && go version | grep -qE "go(${_go_version}|1\.(2[7-9]|[3-9][0-9]))"; then
     (cd "${SCRIPT_DIR}/web" && CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags='-s -w' -o "${_tmp}" ./cmd/adt-web)
   else
@@ -84,7 +84,7 @@ do_deploy_web() {
   _state_file="${ADT_WEB_BIN}.started"
   _state="$(cat "${ADT_WEB_BIN}.sha") $(sha256sum "${ADT_WEB_ENV_FILE}" | cut -d' ' -f1)"
   if [ "$(cat "${_state_file}" 2>/dev/null)" != "${_state}" ] || ! [ -S "${ADT_WEB_SOCKET}" ]; then
-    echo_info "Restarting ${ADT_WEB_SERVICE} ..."
+    echo_info "Restarting ${ADT_WEB_SERVICE}..."
     if ! sudo /usr/sbin/service "${ADT_WEB_SERVICE}" restart; then
       echo_error "Unable to restart the ${ADT_WEB_SERVICE} service (is the unit installed and /usr/sbin/service ${ADT_WEB_SERVICE} restart allowed in sudoers?)"
       exit 1

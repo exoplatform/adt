@@ -33,42 +33,42 @@ do_get_jitsi_settings() {
 # Drops all Jitsi data used by the instance.
 #
 do_drop_jitsi_data() {
-  echo_info "Dropping Jitsi data ..."
+  echo_info "Dropping Jitsi data..."
   if ${DEPLOYMENT_JITSI_ENABLED}; then
-    echo_info "Drops Jitsi docker network ${DEPLOYMENT_JITSI_NETWORK_NAME} ..."
+    echo_info "Dropping Jitsi docker network ${DEPLOYMENT_JITSI_NETWORK_NAME}..."
     delete_docker_network ${DEPLOYMENT_JITSI_NETWORK_NAME}
-    echo_info "Drops Jitsi call container ${DEPLOYMENT_JITSI_CALL_CONTAINER_NAME} ..."
+    echo_info "Dropping Jitsi call container ${DEPLOYMENT_JITSI_CALL_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_JITSI_CALL_CONTAINER_NAME}
-    echo_info "Drops Jitsi web container ${DEPLOYMENT_JITSI_WEB_CONTAINER_NAME} ..."
+    echo_info "Dropping Jitsi web container ${DEPLOYMENT_JITSI_WEB_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_JITSI_WEB_CONTAINER_NAME}
-    echo_info "Drops Jitsi prosody container ${DEPLOYMENT_JITSI_PROSODY_CONTAINER_NAME} ..."
+    echo_info "Dropping Jitsi prosody container ${DEPLOYMENT_JITSI_PROSODY_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_JITSI_PROSODY_CONTAINER_NAME}
-    echo_info "Drops Jitsi jicofo container ${DEPLOYMENT_JITSI_JICOFO_CONTAINER_NAME} ..."
+    echo_info "Dropping Jitsi jicofo container ${DEPLOYMENT_JITSI_JICOFO_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_JITSI_JICOFO_CONTAINER_NAME}
-    echo_info "Drops Jitsi jvb container ${DEPLOYMENT_JITSI_JVB_CONTAINER_NAME} ..."
+    echo_info "Dropping Jitsi jvb container ${DEPLOYMENT_JITSI_JVB_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_JITSI_JVB_CONTAINER_NAME}
-    echo_info "Drops Jitsi jibri container ${DEPLOYMENT_JITSI_JIBRI_CONTAINER_NAME} ..."
+    echo_info "Dropping Jitsi jibri container ${DEPLOYMENT_JITSI_JIBRI_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_JITSI_JIBRI_CONTAINER_NAME}
-    echo_info "Drops Jitsi excalidraw backend container ${DEPLOYMENT_JITSI_EXCALIDRAW_BACKEND_CONTAINER_NAME} ..."
+    echo_info "Dropping Jitsi excalidraw backend container ${DEPLOYMENT_JITSI_EXCALIDRAW_BACKEND_CONTAINER_NAME}..."
     delete_docker_container ${DEPLOYMENT_JITSI_EXCALIDRAW_BACKEND_CONTAINER_NAME}
     echo_info "Done."
     echo_info "Jitsi data dropped"
   else
-    echo_info "Skip Drops Jitsi container ..."
+    echo_info "Skipping Jitsi container removal..."
   fi
 }
 
 do_create_jitsi() {
   if ${DEPLOYMENT_JITSI_ENABLED}; then
-    echo_info "Creation of the Jitsi Docker network ${DEPLOYMENT_JITSI_NETWORK_NAME} ..."
+    echo_info "Creating the Jitsi Docker network ${DEPLOYMENT_JITSI_NETWORK_NAME}..."
     create_docker_network ${DEPLOYMENT_JITSI_NETWORK_NAME}
   fi
 }
 
 do_stop_jitsi() {
-  echo_info "Stopping Jitsi ..."
+  echo_info "Stopping Jitsi..."
   if [ "${DEPLOYMENT_JITSI_ENABLED}" == "false" ]; then
-    echo_info "Jitsi wasn't specified, skiping its containers shutdown"
+    echo_info "Jitsi not enabled, skipping its containers shutdown"
     return
   fi
   ensure_docker_container_stopped ${DEPLOYMENT_JITSI_CALL_CONTAINER_NAME}
@@ -96,7 +96,7 @@ do_stop_jitsi() {
 do_start_jitsi_legacy() {
   echo_info "Starting Jitsi..."
   if [ "${DEPLOYMENT_JITSI_ENABLED}" == "false" ]; then
-    echo_info "Jitsi not specified, skiping its containers startup"
+    echo_info "Jitsi not enabled, skipping its containers startup"
     return
   fi
   if [[ "$DEPLOYMENT_JITSI_IMAGE_VERSION" =~ ^stable-([0-9]+) ]]; then
@@ -251,7 +251,7 @@ do_start_jitsi_legacy() {
 do_start_jitsi_rootless() {
   echo_info "Starting Jitsi..."
   if [ "${DEPLOYMENT_JITSI_ENABLED}" == "false" ]; then
-    echo_info "Jitsi not specified, skiping its containers startup"
+    echo_info "Jitsi not enabled, skipping its containers startup"
     return
   fi
   if [[ "$DEPLOYMENT_JITSI_IMAGE_VERSION" =~ ^stable-([0-9]+) ]]; then
@@ -416,7 +416,7 @@ do_start_jitsi_rootless() {
 do_start_jitsi() {
   echo_info "Starting Jitsi..."
   if [ "${DEPLOYMENT_JITSI_ENABLED}" == "false" ]; then
-    echo_info "Jitsi not specified, skiping its containers startup"
+    echo_info "Jitsi not enabled, skipping its containers startup"
     return
   fi
   # The startup mode follows the Jitsi image, not the PLF version: rootless images (uid 1000,
@@ -445,7 +445,7 @@ check_jitsi_call_availability() {
     RET=$?
     if [ $RET -ne 0 ]; then
       [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Jitsi Call not yet available (${count} / ${try})..."
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e
@@ -471,7 +471,7 @@ check_jitsi_web_availability() {
     RET=$?
     if [ $RET -ne 0 ]; then
       [ $(( ${count} % 10 )) -eq 0 ] && echo_info "Jitsi Web not yet available (${count} / ${try})..."
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e

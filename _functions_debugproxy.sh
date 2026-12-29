@@ -44,13 +44,13 @@ is_debugproxy_required() {
 # Drops the debug adapter container used by the instance.
 #
 do_drop_debugproxy_data() {
-  echo_info "Drops Debug adapter container ${DEPLOYMENT_DEBUGPROXY_CONTAINER_NAME} ..."
+  echo_info "Dropping Debug adapter container ${DEPLOYMENT_DEBUGPROXY_CONTAINER_NAME}..."
   delete_docker_container ${DEPLOYMENT_DEBUGPROXY_CONTAINER_NAME}
   echo_info "Done."
 }
 
 do_stop_debugproxy() {
-  echo_info "Stopping Debug adapter ..."
+  echo_info "Stopping Debug adapter..."
   # No check on the debug mode: the container must be stopped even if the debug mode was just disabled
   ensure_docker_container_stopped ${DEPLOYMENT_DEBUGPROXY_CONTAINER_NAME}
   echo_info "Debug adapter container ${DEPLOYMENT_DEBUGPROXY_CONTAINER_NAME} stopped."
@@ -61,7 +61,7 @@ do_start_debugproxy() {
   # Ensure there is no container with the same name (a previous one could be there if the debug mode was switched off)
   delete_docker_container ${DEPLOYMENT_DEBUGPROXY_CONTAINER_NAME}
   if ! is_debugproxy_required; then
-    echo_info "Debug adapter not required, skiping its container startup"
+    echo_info "Debug adapter not required, skipping its container startup"
     return
   fi
 
@@ -103,7 +103,7 @@ check_debugproxy_availability() {
     (exec 3<>/dev/tcp/127.0.0.1/${DEPLOYMENT_DEBUG_WS_PORT}) 2>/dev/null
     RET=$?
     if [ $RET -ne 0 ]; then
-      echo -n "."
+      echo_dot
       sleep $wait_time
     fi
     set -e

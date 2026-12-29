@@ -217,7 +217,7 @@ backup_file() {
     for file in $2
     do
       if [ -e ${file} ]; then
-        echo_info "Archiving existing file $file as archived-on-${_start_date}-$file   ..."
+        echo_info "Archiving existing file $file as archived-on-${_start_date}-$file..."
         mv ${file} archived-on-${_start_date}-${file}
         echo_info "Done."
       fi

@@ -27,7 +27,7 @@ do_reload_apache(){
   shift
   if ! ${_dev_mode}; then
     if [ -e /usr/sbin/service -a -e /etc/init.d/apache2 ]; then
-      echo_info "Reloading Apache server ..."
+      echo_info "Reloading Apache server..."
       sudo /usr/sbin/service apache2 reload
       echo_info "Done."
     else
