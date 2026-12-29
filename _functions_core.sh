@@ -100,14 +100,15 @@ env_var() {
 # #################
 
 # Level badges set both the text and the background color, so they stay readable on light and dark themes.
-# The pairs were picked for contrast with the Jenkins AnsiColor "xterm" and "gnome-terminal" maps, which
-# redefine every color; the label names the level anyway. A non-empty NO_COLOR (https://no-color.org) turns them off.
+# INFO uses fixed 256-color codes, which no theme changes. The other pairs use the 16 basic colors, picked for
+# contrast with the Jenkins AnsiColor "xterm" and "gnome-terminal" maps, which redefine them.
+# A non-empty NO_COLOR (https://no-color.org) turns the colors off.
 # Black text stays non-bold: many terminals draw bold black as grey.
 if [ -n "${NO_COLOR:-}" ]; then
   ADT_C_DEBUG='' ADT_C_INFO='' ADT_C_WARN='' ADT_C_ERROR='' ADT_C_RESET=''
 else
   ADT_C_DEBUG='\033[1;97;45m' # white on magenta
-  ADT_C_INFO='\033[30;47m'    # black on light grey
+  ADT_C_INFO='\033[1;38;5;231;48;5;25m' # white on blue
   ADT_C_WARN='\033[30;43m'    # black on yellow
   ADT_C_ERROR='\033[1;97;41m' # white on red
   ADT_C_RESET='\033[0m'
