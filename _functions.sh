@@ -103,7 +103,7 @@ Environment Variables
   LDAP_ACCEPTANCE_BIND_DN           : The LDAP Bind DN used to authenticate the front-end (default: none)
   LDAP_ACCEPTANCE_BIND_PASSWORD     : The LDAP Bind DN's password used to authenticate the front-end (default: none)
   LDAP_ACCEPTANCE_APACHE2_ADMIN_DN     : The full DN of the LDAP group allowed to open the front-end debug pages (default: cn=exo-team-swf,ou=groups,dc=exoplatform,dc=org)
-  CLOUDBEAVER_LDAP_ADMIN_GROUP      : The full DN of the LDAP group whose members administrate Cloudbeaver (default: none)
+  CLOUDBEAVER_LDAP_ADMIN_GROUP      : The full DN of the LDAP group whose direct members administrate Cloudbeaver, read at deployment (default: none)
   ADT_SESSION_PASSPHRASE            : Secret used to encrypt the front-end login session cookie (default: none, required)
   ADT_WEB_BIN                       : Where "init" and "build-web" install the adt-web binary (default: \${ADT_DATA}/bin/adt-web)
   ADT_WEB_SOCKET                    : The unix socket adt-web listens on and Apache proxies to (default: /run/adt-web/adt-web.sock)
@@ -464,7 +464,7 @@ initialize_product_settings() {
 
       configurable_env_var "DEPLOYMENT_CLOUDBEAVER_ENABLED" false
       configurable_env_var "DEPLOYMENT_CLOUDBEAVER_IMAGE" "exoplatform/cloudbeaver"
-      configurable_env_var "DEPLOYMENT_CLOUDBEAVER_IMAGE_VERSION" "26.3.1-0"
+      configurable_env_var "DEPLOYMENT_CLOUDBEAVER_IMAGE_VERSION" "26.3.1-1"
       configurable_env_var "DEPLOYMENT_CLOUDBEAVER_READONLY" true
       configurable_env_var "DEPLOYMENT_CLOUDBEAVER_AI_CHAT_DISABLED" true
 

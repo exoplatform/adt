@@ -4,14 +4,14 @@
 {% set private = DEPLOYMENT_APACHE_SECURITY == "private" -%}
 {% set https = DEPLOYMENT_APACHE_HTTPS_ENABLED == "true" or DEPLOYMENT_APACHE_HTTPSONLY_ENABLED == "true" -%}
 {% set httpsonly = DEPLOYMENT_APACHE_HTTPSONLY_ENABLED == "true" -%}
-{% macro ldap_auth(indent) -%}
+{% macro ldap_auth(indent, attrs="cn") -%}
 {{ indent }}AuthName "eXo Employees only"
 {{ indent }}AuthType Basic
 {{ indent }}AuthBasicProvider ldap
 
 {{ indent }}AuthLDAPBindDN          "{{ LDAP_ACCEPTANCE_BIND_DN }}"
 {{ indent }}AuthLDAPBindPassword    {{ LDAP_ACCEPTANCE_BIND_PASSWORD }}
-{{ indent }}AuthLDAPURL ldaps://ldap2.exoplatform.org/ou=users,ou=portal,dc=exoplatform,dc=org?cn
+{{ indent }}AuthLDAPURL ldaps://ldap2.exoplatform.org/ou=users,ou=portal,dc=exoplatform,dc=org?{{ attrs }}
 {{ indent }}<RequireAll>
 {{ indent }}    Require    ldap-group cn=exo-employees,ou=groups,dc=exoplatform,dc=org
 {{ indent }}    AuthLDAPMaxSubGroupDepth 1
@@ -26,6 +26,63 @@
 {%- endif %}
     </LocationMatch>
 {% endmacro %}
+{#- CloudBeaver has no login page of its own: it trusts the identity headers set here (auth provider "reverseProxy").
+    The members of DEPLOYMENT_CLOUDBEAVER_LDAP_ADMIN_GROUP (full DN, direct members, needs the memberOf attribute in
+    LDAP) join its "admin" team; the others are sent "user", as CloudBeaver keeps the previous teams otherwise.
+    The LDAP password is not forwarded to the container. -#}
+{% macro cloudbeaver(extra="") %}
+    <LocationMatch "^/cloudbeaver.*">
+        Require all denied
+{{ ldap_auth("        ", "cn,memberOf,givenName,sn") }}
+
+        RequestHeader unset Authorization
+        # mod_proxy drops the headers named in Connection, the client must not remove the ones set here
+        RequestHeader edit* Connection "(?i)x-[a-z0-9-]+" ""
+        RequestHeader unset X-Role
+        RequestHeader unset X-Role-TE
+        RequestHeader set X-User "expr=%{tolower:%{REMOTE_USER}}"
+        RequestHeader set X-Team "user"
+        # CloudBeaver reads the header bytes as Latin-1, LDAP gives UTF-8: the names are percent-encoded, their
+        # accented letters (U+0080 to U+00FF) rewritten as the Latin-1 byte, then decoded
+        RequestHeader set X-First-name "expr=%{escape:%{reqenv:AUTHENTICATE_GIVENNAME}}"
+        RequestHeader set X-Last-name "expr=%{escape:%{reqenv:AUTHENTICATE_SN}}"
+        RequestHeader set X-Full-name "expr=%{escape:%{reqenv:AUTHENTICATE_GIVENNAME}} %{escape:%{reqenv:AUTHENTICATE_SN}}"
+{%- for header in ["X-First-name", "X-Last-name", "X-Full-name"] %}
+        RequestHeader edit* {{ header }} "(?i)%c2%([89ab][0-9a-f])" "%%$1"
+{%- for utf8, latin1 in [("8", "c"), ("9", "d"), ("a", "e"), ("b", "f")] %}
+        RequestHeader edit* {{ header }} "(?i)%c3%{{ utf8 }}([0-9a-f])" "%%{{ latin1 }}$1"
+{%- endfor %}
+        # no control character is decoded: a line break in LDAP would add headers of its own
+        RequestHeader edit* {{ header }} "(?i)%([01][0-9a-f]|7f)" ""
+        RequestHeader set {{ header }} "expr=%{unescape:%{req:{{ header }}}}"
+{%- endfor %}
+{%- if DEPLOYMENT_CLOUDBEAVER_LDAP_ADMIN_GROUP | default("") %}
+        RequestHeader set X-Team admin "expr='; ' . %{reqenv:AUTHENTICATE_MEMBEROF} . ';' -strcmatch '*; {{ DEPLOYMENT_CLOUDBEAVER_LDAP_ADMIN_GROUP }};*'"
+{%- endif %}
+        Header add Set-Cookie "cb-logout=; Path=/; Max-Age=0" "expr=%{HTTP_COOKIE} =~ /cb-logout=1/"
+{%- if extra %}
+        {{ extra }}
+{%- endif %}
+    </LocationMatch>
+
+    # Logout of CloudBeaver: the browser keeps sending the Basic password until a request of the same realm is
+    # refused. The first request with a password is refused and marked with a cookie; the next one carries what was
+    # typed in the password prompt, is accepted and goes back to CloudBeaver.
+    <Location "/logout-cloudbeaver">
+        Require all denied
+{{ ldap_auth("        ") }}
+        <If "%{HTTP_COOKIE} !~ /cb-logout=1/">
+            Require user __nobody__
+        </If>
+        # Its session cookie would otherwise survive and take precedence over the next login
+        Header always set Set-Cookie "cb-session-id=; Path=/cloudbeaver/; Max-Age=0"
+        Header always add Set-Cookie "cb-logout=1; Path=/; Max-Age=300; HttpOnly; SameSite=Lax" "expr=-n %{HTTP:Authorization}"
+        # mod_rewrite here redirects after authentication, mod_alias would do it before
+        RewriteEngine On
+        RewriteRule ^ /cloudbeaver/ [R=302,L]
+        ErrorDocument 401 "<p>Signed out of CloudBeaver.</p><p><a href='/cloudbeaver/'>Sign in again</a></p>"
+    </Location>
+{% endmacro %}
 {% macro vhost_body(ssl) %}
     ServerName  {{ DEPLOYMENT_EXT_HOST }}
     ServerAlias {{ DEPLOYMENT_APACHE_VHOST_ALIAS }}
@@ -35,6 +92,9 @@
 {% if private %}
     # The logs are served by Apache itself (an Alias), which the <Proxy> rule below does not cover
 {{ protected("^/logs/.*") }}
+{%- if DEPLOYMENT_CLOUDBEAVER_ENABLED == "true" %}
+{{ cloudbeaver() }}
+{%- endif %}
     Include {{ APACHE_CONF_DIR }}/includes/{{ DEPLOYMENT_EXT_HOST }}.include
 
     # Everything is secured. There used to be <ProxyMatch> exceptions here ("no security for gadgets", "chat local access")
@@ -72,7 +132,7 @@
 {{ protected("^/debug-ws.*") }}
 {%- endif %}
 {%- if DEPLOYMENT_CLOUDBEAVER_ENABLED == "true" %}
-{{ protected("^/cloudbeaver.*", 'Header set Cache-Control "max-age=63072000, public"') }}
+{{ cloudbeaver('Header set Cache-Control "max-age=63072000, public"') }}
 {%- endif %}
 {%- if DEPLOYMENT_LAM_ENABLED == "true" %}
 {{ protected("^/lam.*") }}
