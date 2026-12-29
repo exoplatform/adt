@@ -356,7 +356,7 @@ do_display_root_password() {
   if [ -n "${_password}" ]; then
     echo_info "Root account (to change at the first sign-in):"
     echo_info " - Login    : root"
-    printf '\033[1;32m[INFO]\033[0m  - Password : %s\n' "${_password}"
+    printf '%b[INFO]%b  - Password : %s\n' "${ADT_C_INFO:-}" "${ADT_C_RESET:-}" "${_password}"
     echo_info " - File     : ${_file}"
   else
     echo_info "Root account: no generated password to show (already set up or changed; otherwise check the server log)"

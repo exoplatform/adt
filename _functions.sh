@@ -2877,15 +2877,14 @@ do_undeploy() {
 #
 do_list() {
   if [ "$(${CMD_LS} -A ${ADT_CONF_DIR})" ]; then
-    TXT_GREEN=$(tput -Txterm-256color setaf 2)
-    TXT_RED=$(tput -Txterm-256color setaf 1)
-    TXT_CYAN=$(tput -Txterm-256color setaf 6)
-    TXT_YELLOW=$(tput -Txterm-256color setaf 3)
-    TXT_RESET=$(tput -Txterm-256color sgr0) # Text reset.
+    # "true" / "false" say it all: the stopped ones also get the error badge, to stand out without relying on hue
+    STATUS_OFF="$(printf '%bfalse%b' "${ADT_C_ERROR}" "${ADT_C_RESET}")"
     echo_info "Deployed servers : "
-    printf "%-40s %-25s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s\n" "========================================" "=========================" "==========" "==========" "==========" "==========" "==========" "==========" "==========" "==========" "=========="
-    printf "%-40s %-25s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s\n" "Product" "Version" "Bundle" "Database" "Prefix" "HTTP_P" "AJP_P" "JMX_REG_P" "JMX_SRV_P" "CRASH_SSH" "RUNNING"
-    printf "%-40s %-25s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s\n" "========================================" "=========================" "==========" "==========" "==========" "==========" "==========" "==========" "==========" "==========" "=========="
+    # one format for the header and the rows, so the columns cannot drift apart
+    LIST_ROW="%-40s %-25s %-25s %-10s %-10s %10s %10s %10s %10s %10s %10s %-10s\n"
+    printf "${LIST_ROW}" "========================================" "=========================" "=========================" "==========" "==========" "==========" "==========" "==========" "==========" "==========" "==========" "=========="
+    printf "${LIST_ROW}" "Product" "Version" "Instance" "Bundle" "Database" "Prefix" "HTTP_P" "AJP_P" "JMX_REG_P" "JMX_SRV_P" "CRASH_SSH" "RUNNING"
+    printf "${LIST_ROW}" "========================================" "=========================" "=========================" "==========" "==========" "==========" "==========" "==========" "==========" "==========" "==========" "=========="
     for f in ${ADT_CONF_DIR}/*
     do
       # Use a subshell to not expose settings loaded from the deployment descriptor
@@ -2895,15 +2894,15 @@ do_list() {
         set +e
         kill -0 `cat ${DEPLOYMENT_PID_FILE}` > /dev/null 2>&1
         if [ $? -eq 0 ]; then
-          STATUS="${TXT_GREEN}true${TXT_RESET}"
+          STATUS="true"
         else
-          STATUS="${TXT_RED}false${TXT_RESET}"
+          STATUS="${STATUS_OFF}"
         fi
         set -e
       else
-        STATUS="${TXT_RED}false${TXT_RESET}"
+        STATUS="${STATUS_OFF}"
       fi
-      printf "%-40s %-25s %-25s %-10s %-10s %10s %10s %10s %10s %10s %10s %-10s\n" "${PRODUCT_DESCRIPTION}" "${PRODUCT_VERSION}" "${INSTANCE_ID}" "${DEPLOYMENT_APPSRV_TYPE}" "${DEPLOYMENT_DB_TYPE}" "${DEPLOYMENT_PORT_PREFIX}XX" "${DEPLOYMENT_HTTP_PORT}" "${DEPLOYMENT_AJP_PORT}" "${DEPLOYMENT_RMI_REG_PORT}" "${DEPLOYMENT_RMI_SRV_PORT}" "${DEPLOYMENT_CRASH_SSH_PORT}" "$STATUS"
+      printf "${LIST_ROW}" "${PRODUCT_DESCRIPTION}" "${PRODUCT_VERSION}" "${INSTANCE_ID}" "${DEPLOYMENT_APPSRV_TYPE}" "${DEPLOYMENT_DB_TYPE}" "${DEPLOYMENT_PORT_PREFIX}XX" "${DEPLOYMENT_HTTP_PORT}" "${DEPLOYMENT_AJP_PORT}" "${DEPLOYMENT_RMI_REG_PORT}" "${DEPLOYMENT_RMI_SRV_PORT}" "${DEPLOYMENT_CRASH_SSH_PORT}" "$STATUS"
       )
     done
   else

@@ -99,48 +99,62 @@ env_var() {
 # Logging functions
 # #################
 
+# Level badges set both the text and the background color, so they stay readable on light and dark themes.
+# The pairs were picked for contrast with the Jenkins AnsiColor "xterm" and "gnome-terminal" maps, which
+# redefine every color; the label names the level anyway. A non-empty NO_COLOR (https://no-color.org) turns them off.
+# Black text stays non-bold: many terminals draw bold black as grey.
+if [ -n "${NO_COLOR:-}" ]; then
+  ADT_C_DEBUG='' ADT_C_INFO='' ADT_C_WARN='' ADT_C_ERROR='' ADT_C_RESET=''
+else
+  ADT_C_DEBUG='\033[1;97;45m' # white on magenta
+  ADT_C_INFO='\033[30;47m'    # black on light grey
+  ADT_C_WARN='\033[30;43m'    # black on yellow
+  ADT_C_ERROR='\033[1;97;41m' # white on red
+  ADT_C_RESET='\033[0m'
+fi
+
 # Display DEBUG message
 echo_debug() {
   set +u
-  ${ADT_DEBUG} && echo -e "\033[1;36m[DEBUG]\033[0m " $@
+  ${ADT_DEBUG} && echo -e "${ADT_C_DEBUG}[DEBUG]${ADT_C_RESET} " $@
   set -u
 }
 
 # Display DEBUG message without trailing newline character
 echo_n_debug() {
   set +u
-  ${ADT_DEBUG} && echo -n -e "\033[1;36m[DEBUG]\033[0m " $@
+  ${ADT_DEBUG} && echo -n -e "${ADT_C_DEBUG}[DEBUG]${ADT_C_RESET} " $@
   set -u
 }
 
 # Display INFO message
 echo_info() {
-  echo -e "\033[1;32m[INFO]\033[0m " $@
+  echo -e "${ADT_C_INFO}[INFO]${ADT_C_RESET} " $@
 }
 
 # Display INFO message without trailing newline character
 echo_n_info() {
-  echo -n -e "\033[1;32m[INFO]\033[0m " $@
+  echo -n -e "${ADT_C_INFO}[INFO]${ADT_C_RESET} " $@
 }
 
 # Display WARN message
 echo_warn() {
-  echo -e "\033[1;33m[WARN]\033[0m " $@
+  echo -e "${ADT_C_WARN}[WARN]${ADT_C_RESET} " $@
 }
 
 # Display WARN message without trailing newline character
 echo_n_warn() {
-  echo -n -e "\033[1;33m[WARN]\033[0m " $@
+  echo -n -e "${ADT_C_WARN}[WARN]${ADT_C_RESET} " $@
 }
 
 # Display ERROR message
 echo_error() {
-  echo -e "\033[1;31m[ERROR]\033[0m" $@
+  echo -e "${ADT_C_ERROR}[ERROR]${ADT_C_RESET}" $@
 }
 
 # Display ERROR message without trailing newline character
 echo_n_error() {
-  echo -n -e "\033[1;31m[ERROR]\033[0m" $@
+  echo -n -e "${ADT_C_ERROR}[ERROR]${ADT_C_RESET}" $@
 }
 
 # Configurable env vars. These variables can be loaded
