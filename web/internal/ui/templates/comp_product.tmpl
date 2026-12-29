@@ -31,6 +31,7 @@
 {{ define "comp_fb_issue" }}<a href="https://community.exoplatform.com/portal/dw/tasks/taskDetail/{{ esc . }}" rel="tooltip" title="Opened issue where to put your feedbacks on this new feature"><i class="fas fa-tasks"></i>&nbsp;{{ esc . }}</a>{{ end }}
 {{ define "comp_edit_icon" }}<a href="#" role="button" data-bs-toggle="modal" data-bs-target="#{{ .ID }}" rel="tooltip" title="{{ .Title }}"><i class="fas fa-pencil-alt"></i></a>{{ .Form }}{{ end }}
 {{ define "comp_fb_deploy_icon" }}<a href="{{ compHref . }}/build?delay=0sec" rel="tooltip" title="Restart or reset data" target="_blank"><i class="fas fa-sync-alt"></i></a>{{ end }}
+{{ define "comp_job_button" }}<a href="{{ compHref . }}" rel="tooltip" title="Jenkins job" aria-label="Jenkins job" target="_blank" class="icon-link-target"><i class="fa-brands fa-jenkins" aria-hidden="true"></i></a>{{ end }}
 {{ define "comp_repo_cherry_behind" }}<span class="commit-stat behind" rel="tooltip" title="Some commits on the base branch that do not exist on this branch">
                 <i class="fas fa-arrow-down"></i> {{ . }}
               </span>{{ end }}

@@ -166,7 +166,7 @@ type srvAddons struct {
 type srvRowData struct {
 	Css, Key, Status, Host, DB, Prefix, HTTPPort                                    string
 	StatusIcon, AppServerIcon, Label, Upgrade, Patch, Certbot, DevMode, StagingMode string
-	DebugMode, Labels, Version, VersionTitle, FeatureBranch                         string
+	DebugMode, Labels, Version, VersionTitle, FeatureBranch, Job                    string
 	Addons                                                                          *srvAddons
 	JMX, Mongo, ES                                                                  *srvChip
 }
@@ -310,6 +310,14 @@ func serversPage(a *app.App, w http.ResponseWriter, r *http.Request) {
 	c.End()
 }
 
+// srvInstanceLabel is the instance name, linked to its URL when the descriptor has one.
+func srvInstanceLabel(d instances.Instance) string {
+	if !d.Truthy("DEPLOYMENT_URL") && !d.Truthy("DEPLOYMENT_APACHE_VHOST_ALIAS") {
+		return ui.ProductHtmlLabel(d, false)
+	}
+	return ui.ProductOpenLink(d, "", true)
+}
+
 func srvRow(c *ui.Ctx, d instances.Instance, host string, meta srvHostMeta) srvRowData {
 	featureBranch := ""
 	if m := srvFeatureBranchRe.FindStringSubmatch(d.Str("PRODUCT_VERSION")); m != nil {
@@ -338,7 +346,7 @@ func srvRow(c *ui.Ctx, d instances.Instance, host string, meta srvHostMeta) srvR
 	row := srvRowData{
 		Css: meta.css, Key: d.Str("INSTANCE_KEY"), Status: status, Host: host,
 		DB: strings.ReplaceAll(d.Str("DATABASE"), ":", " "), Prefix: prefix, HTTPPort: d.Str("DEPLOYMENT_HTTP_PORT"),
-		StatusIcon: ui.StatusIcon(d), AppServerIcon: ui.AppServerIcon(d), Label: ui.ProductHtmlLabel(d, false),
+		StatusIcon: ui.StatusIcon(d), AppServerIcon: ui.AppServerIcon(d), Label: srvInstanceLabel(d), Job: ui.JobButton(d),
 		Upgrade: ui.UpgradeEligibility(d, true), Patch: ui.PatchInstallation(d, true), Certbot: ui.CertbotEnabled(d, true),
 		DevMode: ui.DevModeEnabled(d, true), StagingMode: ui.StagingModeEnabled(d, true), DebugMode: ui.DebugModeEnabled(c, d, true),
 		Labels: ui.Labels(d), Version: version, VersionTitle: srvStripTags(version),

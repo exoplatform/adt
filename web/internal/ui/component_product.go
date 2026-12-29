@@ -280,6 +280,14 @@ func FBDeployIcon(d instances.Instance) string {
 	return ""
 }
 
+// JobButton renders the button opening the CI job that deploys the instance, or nothing when the descriptor has none.
+func JobButton(d instances.Instance) string {
+	if !d.Truthy("DEPLOYMENT_BUILD_URL") {
+		return ""
+	}
+	return tpl.Must("comp_job_button", d.Str("DEPLOYMENT_BUILD_URL"))
+}
+
 // RepoBranchStatus is the state of one
 // repository's feature branch against its base branch.
 type RepoBranchStatus struct {
