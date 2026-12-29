@@ -27,21 +27,25 @@
     </LocationMatch>
 {% endmacro %}
 {#- CloudBeaver has no login page of its own: it trusts the identity headers set here (auth provider "reverseProxy").
-    The members of DEPLOYMENT_CLOUDBEAVER_LDAP_ADMIN_GROUP (full DN, direct members, needs the memberOf attribute in
-    LDAP) join its "admin" team; the others are sent "user", as CloudBeaver keeps the previous teams otherwise.
+    The members of the LDAP group DEPLOYMENT_CLOUDBEAVER_LDAP_ADMIN_GROUP (full DN) join its "admin" team; the others
+    are sent "user", as CloudBeaver keeps the previous teams otherwise. -U runs the access rules of
+    /adt-cloudbeaver-admin with the user's login, so it must come before Authorization is removed.
     The LDAP password is not forwarded to the container. -#}
 {% macro cloudbeaver(extra="") %}
     <LocationMatch "^/cloudbeaver.*">
         Require all denied
-{{ ldap_auth("        ", "cn,memberOf,givenName,sn") }}
+{{ ldap_auth("        ", "cn,givenName,sn") }}
 
+        RequestHeader set X-Team "user"
+{%- if DEPLOYMENT_CLOUDBEAVER_LDAP_ADMIN_GROUP | default("") %}
+        RequestHeader set X-Team admin "expr=-U '/adt-cloudbeaver-admin'"
+{%- endif %}
         RequestHeader unset Authorization
         # mod_proxy drops the headers named in Connection, the client must not remove the ones set here
         RequestHeader edit* Connection "(?i)x-[a-z0-9-]+" ""
         RequestHeader unset X-Role
         RequestHeader unset X-Role-TE
         RequestHeader set X-User "expr=%{tolower:%{REMOTE_USER}}"
-        RequestHeader set X-Team "user"
         # CloudBeaver reads the header bytes as Latin-1, LDAP gives UTF-8: the names are percent-encoded, their
         # accented letters (U+0080 to U+00FF) rewritten as the Latin-1 byte, then decoded
         RequestHeader set X-First-name "expr=%{escape:%{reqenv:AUTHENTICATE_GIVENNAME}}"
@@ -56,15 +60,22 @@
         RequestHeader edit* {{ header }} "(?i)%([01][0-9a-f]|7f)" ""
         RequestHeader set {{ header }} "expr=%{unescape:%{req:{{ header }}}}"
 {%- endfor %}
-{%- if DEPLOYMENT_CLOUDBEAVER_LDAP_ADMIN_GROUP | default("") %}
-        RequestHeader set X-Team admin "expr='; ' . %{reqenv:AUTHENTICATE_MEMBEROF} . ';' -strcmatch '*; {{ DEPLOYMENT_CLOUDBEAVER_LDAP_ADMIN_GROUP }};*'"
-{%- endif %}
         Header add Set-Cookie "cb-logout=; Path=/; Max-Age=0" "expr=%{HTTP_COOKIE} =~ /cb-logout=1/"
 {%- if extra %}
         {{ extra }}
 {%- endif %}
     </LocationMatch>
 
+{%- if DEPLOYMENT_CLOUDBEAVER_LDAP_ADMIN_GROUP | default("") %}
+    # Serves nothing: only tells the block above whether the user is a CloudBeaver admin
+    <Location "/adt-cloudbeaver-admin">
+        Require all denied
+{{ ldap_auth("        ") | replace("cn=exo-employees,ou=groups,dc=exoplatform,dc=org", DEPLOYMENT_CLOUDBEAVER_LDAP_ADMIN_GROUP) }}
+        # a refusal is the normal answer for everybody else
+        LogLevel authz_core:crit authnz_ldap:crit
+    </Location>
+
+{%- endif %}
     # Logout of CloudBeaver: the browser keeps sending the Basic password until a request of the same realm is
     # refused. The first request with a password is refused and marked with a cookie; the next one carries what was
     # typed in the password prompt, is accepted and goes back to CloudBeaver.
